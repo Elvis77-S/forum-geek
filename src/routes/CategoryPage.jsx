@@ -1,10 +1,30 @@
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { onValue, ref } from 'firebase/database'
+import { db } from '../firebase'
 import { CATEGORIES } from '../data/categories'
+import { sortByCreatedAtDesc } from '../utils/sortByCreatedAtDesc'
 import ChatPanel from '../components/Chat/ChatPanel'
+import PostForm from '../components/PostForm'
+import PostCard from '../components/PostCard'
 
 export default function CategoryPage() {
   const { categoryId } = useParams()
   const category = CATEGORIES.find((c) => c.id === categoryId)
+  const [posts, setPosts] = useState([])
+
+  useEffect(() => {
+    if (!category) return undefined
+
+    const postsRef = ref(db, `posts/${categoryId}`)
+    const unsubscribe = onValue(postsRef, (snapshot) => {
+      const data = snapshot.val() || {}
+      const list = Object.entries(data).map(([id, value]) => ({ id, ...value }))
+      setPosts(sortByCreatedAtDesc(list))
+    })
+
+    return unsubscribe
+  }, [categoryId, category])
 
   if (!category) {
     return (
@@ -22,7 +42,12 @@ export default function CategoryPage() {
         {category.icon} {category.name}
       </h1>
       <div className="category-page-layout">
-        <section className="category-feed">{/* posts entram na Task 5 */}</section>
+        <section className="category-feed">
+          <PostForm categoryId={categoryId} />
+          {posts.map((post) => (
+            <PostCard key={post.id} post={post} categoryId={categoryId} />
+          ))}
+        </section>
         <ChatPanel categoryId={categoryId} />
       </div>
     </div>
