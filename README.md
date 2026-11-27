@@ -31,4 +31,4 @@ React + Vite, Firebase (Auth + Realtime Database), deploy no Netlify.
 
 ## Deploy
 
-Publicado no Netlify: **<link será adicionado após o deploy>**
+Publicado no Netlify: **https://forum-geek-ext.netlify.app**
