@@ -38,7 +38,7 @@ export default function CategoryPage() {
   return (
     <div className="category-page">
       <Link to="/">← Voltar</Link>
-      <h1>
+      <h1 style={{ borderColor: category.color }}>
         {category.icon} {category.name}
       </h1>
       <div className="category-page-layout">
