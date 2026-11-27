@@ -1,0 +1,234 @@
+# SDD — Especificação Técnica (Spec-Driven)
+
+Spec técnica derivada do [PRD.md](./PRD.md). Define arquitetura, modelo de
+dados, fluxos e fases de implementação.
+
+## Approaches consideradas
+
+| Opção | Descrição | Por que sim/não |
+|---|---|---|
+| **React + Vite + Firebase (RTDB + Auth) + Netlify** | SPA simples, build rápido, deploy estático no Netlify, listeners do RTDB dão tempo real "de graça" | **Escolhida.** Rápida de montar, sem backend próprio para manter, RTDB resolve o chat nativamente com `onValue`. |
+| Next.js (App Router) | Mais recursos (SSR, rotas de API) | Descartada: Netlify + SSR de Next exige mais configuração (adapters), e o projeto não precisa de SSR — custo sem benefício dado o prazo. |
+| HTML/CSS/JS puro (sem framework) | Zero build step | Descartada: sem componentização, o código de UI (feed, comentários, chat) vira repetição difícil de manter mesmo num MVP pequeno. |
+
+Decisão: **React + Vite**, confirmada com o usuário.
+
+## Arquitetura geral
+
+```
+Browser (React SPA)
+   │
+   ├─ Firebase Auth        → login/cadastro (email+senha)
+   └─ Firebase Realtime DB → posts, comentários, curtidas, mensagens de chat
+          (listeners em tempo real via onValue/onChildAdded)
+
+Deploy estático → Netlify (build do Vite)
+```
+
+Sem backend próprio: toda regra de acesso vive nas **Realtime Database
+Rules** do Firebase. O front fala direto com o Firebase via SDK client-side.
+
+## Estrutura de pastas
+
+```
+/
+├─ docs/
+│  ├─ PRD.md
+│  └─ SDD.md
+├─ public/
+├─ src/
+│  ├─ firebase.js          # init do app Firebase (config via env vars)
+│  ├─ main.jsx
+│  ├─ App.jsx              # rotas
+│  ├─ context/
+│  │  └─ AuthContext.jsx   # usuário logado, loading, login/logout
+│  ├─ routes/
+│  │  ├─ Login.jsx
+│  │  ├─ CategoryList.jsx
+│  │  └─ CategoryPage.jsx  # feed de posts + botão/painel de chat
+│  ├─ components/
+│  │  ├─ PostCard.jsx
+│  │  ├─ PostForm.jsx
+│  │  ├─ CommentList.jsx
+│  │  ├─ CommentForm.jsx
+│  │  ├─ LikeButton.jsx
+│  │  └─ Chat/
+│  │     ├─ ChatPanel.jsx
+│  │     ├─ ChatMessage.jsx
+│  │     └─ ChatInput.jsx
+│  ├─ data/
+│  │  └─ categories.js     # lista fixa de categorias (id, nome, cor/ícone)
+│  └─ styles/
+├─ .env.local               # chaves do Firebase (git-ignored)
+├─ index.html
+├─ package.json
+└─ vite.config.js
+```
+
+## Modelo de dados (Realtime Database)
+
+Árvore JSON única. Categorias são uma lista fixa no código (`data/categories.js`),
+não precisam existir no banco — os nós abaixo usam o `categoryId` fixo
+(`marvel`, `dc`, `animes`, `quadrinhos`, `geral`) como chave.
+
+```jsonc
+{
+  "users": {
+    "<uid>": {
+      "displayName": "string",
+      "avatar": "string (emoji/id de ícone)",
+      "createdAt": 1234567890
+    }
+  },
+
+  "posts": {
+    "<categoryId>": {
+      "<postId>": {
+        "authorId": "<uid>",
+        "authorName": "string",
+        "title": "string",
+        "body": "string",
+        "createdAt": 1234567890,
+        "likeCount": 0
+      }
+    }
+  },
+
+  "likes": {
+    "<postId>": {
+      "<uid>": true
+    }
+  },
+
+  "comments": {
+    "<postId>": {
+      "<commentId>": {
+        "authorId": "<uid>",
+        "authorName": "string",
+        "body": "string",
+        "createdAt": 1234567890
+      }
+    }
+  },
+
+  "chats": {
+    "<categoryId>": {
+      "<messageId>": {
+        "authorId": "<uid>",
+        "authorName": "string",
+        "text": "string",
+        "createdAt": 1234567890
+      }
+    }
+  }
+}
+```
+
+Notas:
+- `likeCount` em `posts` é desnormalizado para listar rápido; a fonte da
+  verdade do "quem curtiu" é `likes/<postId>/<uid>`. Toggle de curtida faz
+  uma transação simples: escreve/remove em `likes` e incrementa/decrementa
+  `likeCount` (duas escritas, aceitável para o escopo do MVP).
+- Chat usa `push()` (chave cronológica) + listener `onChildAdded` limitado
+  aos últimos N (ex: `limitToLast(50)`) para não carregar histórico infinito.
+- Sem índice de categorias no banco: a lista de categorias é estática no
+  front, o que simplifica e evita uma tela de "admin de categorias".
+
+## Regras de segurança (Realtime Database Rules)
+
+```json
+{
+  "rules": {
+    "users": {
+      "$uid": {
+        ".read": "auth != null",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "posts": {
+      "$category": {
+        ".read": "auth != null",
+        "$postId": {
+          ".write": "auth != null && (!data.exists() || data.child('authorId').val() === auth.uid)"
+        }
+      }
+    },
+    "comments": {
+      "$postId": {
+        ".read": "auth != null",
+        "$commentId": {
+          ".write": "auth != null && (!data.exists() || data.child('authorId').val() === auth.uid)"
+        }
+      }
+    },
+    "likes": {
+      "$postId": {
+        ".read": "auth != null",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid"
+        }
+      }
+    },
+    "chats": {
+      "$category": {
+        ".read": "auth != null",
+        "$messageId": {
+          ".write": "auth != null && (!data.exists() || data.child('authorId').val() === auth.uid)"
+        }
+      }
+    }
+  }
+}
+```
+
+Regra geral: exige autenticação para ler/escrever qualquer coisa; só o
+autor de um registro pode criar/alterar o próprio registro. `likeCount`
+em `posts` fica de fora dessa validação estrita por simplicidade (MVP) —
+risco aceito, documentado abaixo.
+
+## Fluxos principais
+
+1. **Cadastro/login** → `AuthContext` ouve `onAuthStateChanged`; enquanto
+   não autenticado, só a tela de Login é acessível.
+2. **Lista de categorias** → grid estático (`data/categories.js`), cada
+   card leva para `CategoryPage`.
+3. **CategoryPage** → dois painéis: feed de posts (esquerda/topo) e chat
+   (direita/baixo, colapsável em mobile). O feed lê `posts/<categoryId>`
+   ordenado por `createdAt` desc; o chat lê `chats/<categoryId>` com
+   `onChildAdded`.
+4. **Criar post** → formulário simples, `push()` em `posts/<categoryId>`.
+5. **Comentar** → abre post, lista `comments/<postId>`, `push()` novo
+   comentário.
+6. **Curtir** → toggle em `likes/<postId>/<uid>` + atualiza `likeCount`.
+7. **Chat** → input envia `push()` em `chats/<categoryId>`; lista reordena
+   sozinha via listener, sem reload.
+
+## Fases de implementação (ordem pensada para o prazo curto)
+
+1. **Fase 0 — Setup**: Vite + React, Firebase project, `.env`, deploy
+   "hello world" no Netlify já funcionando (garante que o pipeline de
+   entrega funciona cedo).
+2. **Fase 1 — Auth + navegação**: login/cadastro, `AuthContext`, lista de
+   categorias.
+3. **Fase 2 — Chat** (requisito obrigatório do enunciado, prioridade
+   máxima): `ChatPanel` funcional dentro de `CategoryPage`.
+4. **Fase 3 — Posts + comentários + curtidas**: feed, criação, comentários,
+   like toggle.
+5. **Fase 4 — Identidade visual geek**: tema, cores por categoria, polish.
+6. **Fase 5 — Deploy final + verificação manual** do critério de sucesso do
+   PRD (duas abas/usuários trocando mensagem em tempo real).
+
+Cada fase termina com o app no estado "deployável" — se o tempo acabar
+antes da Fase 4 terminar, Fases 0-2 já cumprem o requisito central (chat
+com Realtime Database) e o resto do forum existe em versão mínima.
+
+## Riscos e mitigação
+
+- **Risco**: `likeCount` desnormalizado pode dessincronizar sob escrita
+  concorrente. *Mitigação*: aceito para o MVP; volume de uso real
+  (trabalho acadêmico) é baixo.
+- **Risco**: chaves do Firebase expostas no front. *Mitigação*: é esperado
+  para apps client-side do Firebase — a segurança real vem das Database
+  Rules, não do sigilo da config.
+- **Risco**: falta de tempo. *Mitigação*: ordem de fases acima garante que
+  o requisito obrigatório (chat) é entregue antes de qualquer polish.
