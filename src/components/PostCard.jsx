@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { formatTimestamp } from '../utils/formatTime'
 import CommentList from './CommentList'
 import CommentForm from './CommentForm'
+import LikeButton from './LikeButton'
 
 export default function PostCard({ post, categoryId }) {
   const [commentsOpen, setCommentsOpen] = useState(false)
@@ -14,6 +15,7 @@ export default function PostCard({ post, categoryId }) {
         <span className="post-author">{post.authorName}</span>
         <span className="post-time">{formatTimestamp(post.createdAt)}</span>
       </div>
+      <LikeButton postId={post.id} categoryId={categoryId} initialLikeCount={post.likeCount} />
       <button type="button" onClick={() => setCommentsOpen(!commentsOpen)}>
         💬 Comentários
       </button>
