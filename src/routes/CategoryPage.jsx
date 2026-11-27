@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
 import { CATEGORIES } from '../data/categories'
+import ChatPanel from '../components/Chat/ChatPanel'
 
 export default function CategoryPage() {
   const { categoryId } = useParams()
@@ -20,6 +21,10 @@ export default function CategoryPage() {
       <h1>
         {category.icon} {category.name}
       </h1>
+      <div className="category-page-layout">
+        <section className="category-feed">{/* posts entram na Task 5 */}</section>
+        <ChatPanel categoryId={categoryId} />
+      </div>
     </div>
   )
 }
