@@ -8,26 +8,36 @@ export default function BrandMark({ size = 48, animated = false }) {
         </linearGradient>
       </defs>
 
+      <circle
+        cx="50"
+        cy="50"
+        r="48"
+        fill="none"
+        stroke="url(#brandCoreGradient)"
+        strokeWidth="1"
+        opacity="0.5"
+      />
+
       <polygon
-        points="25,4 75,4 100,50 75,96 25,96 0,50"
+        points="30,13.2 70,13.2 90,50 70,86.8 30,86.8 10,50"
         fill="var(--bg-elevated)"
         stroke="var(--cyan)"
         strokeWidth="3"
       />
       <polygon
-        points="33,16 67,16 84,50 67,84 33,84 16,50"
+        points="36.4,22.8 63.6,22.8 77.2,50 63.6,77.2 36.4,77.2 22.8,50"
         fill="none"
         stroke="var(--gold)"
         strokeWidth="1.5"
         opacity="0.5"
       />
 
-      <path d="M22 36 A14 16 0 0 0 22 64" stroke="var(--cyan)" strokeWidth="2" fill="none" strokeLinecap="round" opacity="0.4" />
-      <path d="M28 42 A8 10 0 0 0 28 58" stroke="var(--cyan)" strokeWidth="2" fill="none" strokeLinecap="round" opacity="0.75" />
-      <path d="M78 36 A14 16 0 0 1 78 64" stroke="var(--gold)" strokeWidth="2" fill="none" strokeLinecap="round" opacity="0.4" />
-      <path d="M72 42 A8 10 0 0 1 72 58" stroke="var(--gold)" strokeWidth="2" fill="none" strokeLinecap="round" opacity="0.75" />
+      <path d="M28 38 A14 16 0 0 0 28 62" stroke="var(--cyan)" strokeWidth="2" fill="none" strokeLinecap="round" opacity="0.4" />
+      <path d="M33 43 A8 10 0 0 0 33 57" stroke="var(--cyan)" strokeWidth="2" fill="none" strokeLinecap="round" opacity="0.75" />
+      <path d="M72 38 A14 16 0 0 1 72 62" stroke="var(--gold)" strokeWidth="2" fill="none" strokeLinecap="round" opacity="0.4" />
+      <path d="M67 43 A8 10 0 0 1 67 57" stroke="var(--gold)" strokeWidth="2" fill="none" strokeLinecap="round" opacity="0.75" />
 
-      <polygon points="50,32 66,50 50,68 34,50" fill="url(#brandCoreGradient)" />
+      <polygon points="50,35.6 62.8,50 50,64.4 37.2,50" fill="url(#brandCoreGradient)" />
     </svg>
   )
 
