@@ -15,9 +15,9 @@ export default function TopBar() {
       </div>
       <div className="topbar-right">
         <NotificationBell />
-        <span className="topbar-user">
+        <Link to={`/profile/${user?.uid}`} className="topbar-user">
           {avatar} {user?.displayName}
-        </span>
+        </Link>
         <button type="button" onClick={logOut}>
           Sair
         </button>
