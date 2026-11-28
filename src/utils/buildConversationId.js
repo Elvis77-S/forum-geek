@@ -1,0 +1,3 @@
+export function buildConversationId(uidA, uidB) {
+  return [uidA, uidB].sort().join('_')
+}

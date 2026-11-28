@@ -12,6 +12,7 @@ export default function TopBar() {
         <BrandMark size={32} />
         <Link to="/">Início</Link>
         <Link to="/communities">Comunidades</Link>
+        <Link to="/messages">Mensagens</Link>
       </div>
       <div className="topbar-right">
         <NotificationBell />

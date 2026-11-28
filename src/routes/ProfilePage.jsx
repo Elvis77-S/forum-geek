@@ -1,16 +1,18 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { get, onValue, ref } from 'firebase/database'
 import { db } from '../firebase'
 import { useAuth } from '../context/AuthContext'
 import { CATEGORIES } from '../data/categories'
 import { collectUserPosts } from '../utils/collectUserPosts'
 import { computeBadges } from '../utils/computeBadges'
+import { buildConversationId } from '../utils/buildConversationId'
 import TopBar from '../components/TopBar'
 
 export default function ProfilePage() {
   const { uid } = useParams()
   const { user } = useAuth()
+  const navigate = useNavigate()
   const [profile, setProfile] = useState(null)
   const [profileLoading, setProfileLoading] = useState(true)
   const [postsByCategory, setPostsByCategory] = useState(
@@ -74,7 +76,16 @@ export default function ProfilePage() {
           <span className="topbar-user">
             Membro desde {new Date(profile.createdAt).toLocaleDateString('pt-BR')}
           </span>
-          {uid === user?.uid && <Link to="/profile/edit">Editar perfil</Link>}
+          {uid === user?.uid ? (
+            <Link to="/profile/edit">Editar perfil</Link>
+          ) : (
+            <button
+              type="button"
+              onClick={() => navigate(`/messages/${buildConversationId(user.uid, uid)}`)}
+            >
+              Mensagem
+            </button>
+          )}
         </div>
       </div>
 

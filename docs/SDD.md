@@ -215,6 +215,26 @@ Notas:
           }
         }
       }
+    },
+    "dms": {
+      "$conversationId": {
+        ".read": "auth != null && ($conversationId.beginsWith(auth.uid + '_') || $conversationId.endsWith('_' + auth.uid))",
+        "messages": {
+          "$messageId": {
+            ".write": "auth != null && ($conversationId.beginsWith(auth.uid + '_') || $conversationId.endsWith('_' + auth.uid)) && (!data.exists() || data.child('senderId').val() === auth.uid)",
+            ".validate": "newData.hasChildren(['senderId','text','createdAt']) && newData.child('senderId').val() === (data.exists() ? data.child('senderId').val() : auth.uid)"
+          }
+        }
+      }
+    },
+    "userConversations": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$conversationId": {
+          ".write": "auth != null && ($conversationId.beginsWith(auth.uid + '_') || $conversationId.endsWith('_' + auth.uid))",
+          ".validate": "newData.hasChildren(['otherUid','otherName','otherAvatar','lastMessage','lastMessageAt']) && newData.child('lastMessageAt').isNumber() && newData.child('lastMessage').isString()"
+        }
+      }
     }
   }
 }
@@ -249,6 +269,22 @@ risco aceito, documentado abaixo.
 > destinatário pode lê-la, marcá-la como lida ou excluí-la. O campo
 > `actorId` fica travado: uma vez criado, nem o destinatário pode trocar
 > quem "fez" a notificação.
+
+> **Mensagens diretas (2026-11-28):** `dms/<conversationId>` guarda as
+> mensagens de uma conversa 1 a 1; `conversationId` é sempre os dois uids
+> ordenados e unidos por `_` (ex: `abc_xyz`), o que permite checar
+> participação sem precisar de um campo "membros" — a regra confere se
+> `auth.uid` é o prefixo ou o sufixo do próprio id da conversa.
+> `userConversations/<uid>/<conversationId>` é o índice que permite listar
+> "minhas conversas" sem varrer `dms` inteiro; quem envia a mensagem
+> escreve as duas entradas (a própria e a do destinatário) numa única
+> atualização atômica — a regra permite isso porque, de novo, o
+> `conversationId` já garante que só os dois participantes conseguem
+> escrever ali. Risco aceito: a regra não valida se `otherName`/
+> `otherAvatar`/`lastMessage` escritos na entrada do destinatário batem
+> com o que realmente foi enviado — só corrompe a pré-visualização da
+> caixa de entrada dele, nunca o histórico real de mensagens (que tem
+> `senderId` travado).
 
 ## Fluxos principais
 

@@ -6,6 +6,8 @@ import CategoryPage from './routes/CategoryPage'
 import ProfilePage from './routes/ProfilePage'
 import EditProfilePage from './routes/EditProfilePage'
 import GeneralFeedPage from './routes/GeneralFeedPage'
+import InboxPage from './routes/InboxPage'
+import DmThreadPage from './routes/DmThreadPage'
 
 function App() {
   return (
@@ -50,6 +52,22 @@ function App() {
             element={
               <ProtectedRoute>
                 <ProfilePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/messages"
+            element={
+              <ProtectedRoute>
+                <InboxPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/messages/:conversationId"
+            element={
+              <ProtectedRoute>
+                <DmThreadPage />
               </ProtectedRoute>
             }
           />

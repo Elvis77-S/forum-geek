@@ -470,6 +470,11 @@ a {
   overflow-wrap: break-word;
 }
 
+.conversation-item {
+  display: block;
+  text-decoration: none;
+}
+
 .post-title {
   margin: 0 0 0.5rem;
 }
