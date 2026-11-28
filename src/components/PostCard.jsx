@@ -1,16 +1,67 @@
 import { useState } from 'react'
+import { ref, remove, update } from 'firebase/database'
+import { db } from '../firebase'
+import { useAuth } from '../context/AuthContext'
 import { formatTimestamp } from '../utils/formatTime'
 import CommentList from './CommentList'
 import CommentForm from './CommentForm'
 import LikeButton from './LikeButton'
 
 export default function PostCard({ post, categoryId }) {
+  const { user } = useAuth()
   const [commentsOpen, setCommentsOpen] = useState(false)
+  const [isEditing, setIsEditing] = useState(false)
+  const [editTitle, setEditTitle] = useState(post.title)
+  const [editBody, setEditBody] = useState(post.body)
+
+  const isAuthor = post.authorId === user?.uid
+
+  function startEditing() {
+    setEditTitle(post.title)
+    setEditBody(post.body)
+    setIsEditing(true)
+  }
+
+  async function handleSave() {
+    if (editTitle.trim() === '' || editBody.trim() === '') return
+    await update(ref(db, `posts/${categoryId}/${post.id}`), {
+      title: editTitle.trim(),
+      body: editBody.trim(),
+    })
+    setIsEditing(false)
+  }
+
+  async function handleDelete() {
+    if (!window.confirm('Excluir este post?')) return
+    await remove(ref(db, `posts/${categoryId}/${post.id}`))
+  }
 
   return (
     <article className="post-card">
-      <h3 className="post-title">{post.title}</h3>
-      <p className="post-body">{post.body}</p>
+      {isEditing ? (
+        <>
+          <input
+            type="text"
+            value={editTitle}
+            onChange={(e) => setEditTitle(e.target.value)}
+            placeholder="Título"
+          />
+          <textarea value={editBody} onChange={(e) => setEditBody(e.target.value)} />
+          <div className="post-edit-actions">
+            <button type="button" onClick={handleSave}>
+              Salvar
+            </button>
+            <button type="button" onClick={() => setIsEditing(false)}>
+              Cancelar
+            </button>
+          </div>
+        </>
+      ) : (
+        <>
+          <h3 className="post-title">{post.title}</h3>
+          <p className="post-body">{post.body}</p>
+        </>
+      )}
       <div className="post-meta">
         <span className="post-author">
           {post.authorAvatar} {post.authorName}
@@ -21,6 +72,16 @@ export default function PostCard({ post, categoryId }) {
       <button type="button" onClick={() => setCommentsOpen(!commentsOpen)}>
         💬 Comentários
       </button>
+      {isAuthor && !isEditing && (
+        <>
+          <button type="button" onClick={startEditing}>
+            Editar
+          </button>
+          <button type="button" onClick={handleDelete}>
+            Excluir
+          </button>
+        </>
+      )}
       {commentsOpen && (
         <div className="post-comments">
           <CommentList postId={post.id} />

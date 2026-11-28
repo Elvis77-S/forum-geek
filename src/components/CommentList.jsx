@@ -1,7 +1,70 @@
 import { useEffect, useState } from 'react'
-import { onValue, ref } from 'firebase/database'
+import { onValue, ref, remove, update } from 'firebase/database'
 import { db } from '../firebase'
+import { useAuth } from '../context/AuthContext'
 import { formatTimestamp } from '../utils/formatTime'
+
+function CommentItem({ comment, postId }) {
+  const { user } = useAuth()
+  const [isEditing, setIsEditing] = useState(false)
+  const [editBody, setEditBody] = useState(comment.body)
+
+  const isAuthor = comment.authorId === user?.uid
+
+  function startEditing() {
+    setEditBody(comment.body)
+    setIsEditing(true)
+  }
+
+  async function handleSave() {
+    if (editBody.trim() === '') return
+    await update(ref(db, `comments/${postId}/${comment.id}`), { body: editBody.trim() })
+    setIsEditing(false)
+  }
+
+  async function handleDelete() {
+    if (!window.confirm('Excluir este comentário?')) return
+    await remove(ref(db, `comments/${postId}/${comment.id}`))
+  }
+
+  return (
+    <li className="comment-item">
+      <span className="comment-author">
+        {comment.authorAvatar} {comment.authorName}
+      </span>
+      {isEditing ? (
+        <>
+          <input
+            type="text"
+            value={editBody}
+            onChange={(e) => setEditBody(e.target.value)}
+          />
+          <button type="button" onClick={handleSave}>
+            Salvar
+          </button>
+          <button type="button" onClick={() => setIsEditing(false)}>
+            Cancelar
+          </button>
+        </>
+      ) : (
+        <>
+          <p className="comment-body">{comment.body}</p>
+          <span className="comment-time">{formatTimestamp(comment.createdAt)}</span>
+          {isAuthor && (
+            <>
+              <button type="button" onClick={startEditing}>
+                Editar
+              </button>
+              <button type="button" onClick={handleDelete}>
+                Excluir
+              </button>
+            </>
+          )}
+        </>
+      )}
+    </li>
+  )
+}
 
 export default function CommentList({ postId }) {
   const [comments, setComments] = useState([])
@@ -32,13 +95,7 @@ export default function CommentList({ postId }) {
   return (
     <ul className="comment-list">
       {comments.map((comment) => (
-        <li key={comment.id} className="comment-item">
-          <span className="comment-author">
-            {comment.authorAvatar} {comment.authorName}
-          </span>
-          <p className="comment-body">{comment.body}</p>
-          <span className="comment-time">{formatTimestamp(comment.createdAt)}</span>
-        </li>
+        <CommentItem key={comment.id} comment={comment} postId={postId} />
       ))}
     </ul>
   )
