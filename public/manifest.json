@@ -1,0 +1,18 @@
+{
+  "name": "Corporação Cápsula",
+  "short_name": "Cápsula",
+  "description": "Fórum geek de quadrinhos, animes, séries e games.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#071a21",
+  "theme_color": "#071a21",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "1376x768",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

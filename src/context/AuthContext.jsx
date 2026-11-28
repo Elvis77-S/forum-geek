@@ -10,6 +10,7 @@ import {
 import { onValue, ref, set, update } from 'firebase/database'
 import { auth, db } from '../firebase'
 import { CATEGORIES } from '../data/categories'
+import BottomTabBar from '../components/BottomTabBar'
 
 export function isValidSignup(email, password, displayName) {
   return (
@@ -107,5 +108,10 @@ export function ProtectedRoute({ children }) {
   const { user, loading } = useAuth()
   if (loading) return null
   if (!user) return <Navigate to="/login" replace />
-  return children
+  return (
+    <>
+      {children}
+      <BottomTabBar />
+    </>
+  )
 }
