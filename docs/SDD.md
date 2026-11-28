@@ -286,6 +286,35 @@ risco aceito, documentado abaixo.
 > caixa de entrada dele, nunca o histórico real de mensagens (que tem
 > `senderId` travado).
 
+> **Upload de imagem (2026-11-28):** posts podem opcionalmente ter uma
+> imagem (`post.imageUrl`), enviada ao **Firebase Storage** (não ao
+> Realtime Database — serviço separado, com suas próprias regras) no
+> caminho `post-images/<categoryId>/<uid>/<timestamp>-<nomeDoArquivo>`.
+> O Storage precisa ser ativado manualmente no Firebase Console (Build →
+> Storage) e tem suas próprias regras de segurança, independentes das
+> regras do Realtime Database acima:
+>
+> ```
+> rules_version = '2';
+> service firebase.storage {
+>   match /b/{bucket}/o {
+>     match /post-images/{categoryId}/{uid}/{fileName} {
+>       allow read: if request.auth != null;
+>       allow write: if request.auth != null
+>         && request.auth.uid == uid
+>         && request.resource.size < 5 * 1024 * 1024
+>         && request.resource.contentType.matches('image/.*');
+>     }
+>   }
+> }
+> ```
+>
+> Essas regras vão em **Storage → Regras** no console (uma aba diferente
+> das regras do Realtime Database). Limite de 5MB por imagem, só tipos
+> `image/*`. Editar um post não permite trocar/remover a imagem depois de
+> criado — só título e corpo são editáveis (risco aceito, escopo
+> reduzido).
+
 ## Fluxos principais
 
 1. **Cadastro/login** → `AuthContext` ouve `onAuthStateChanged`; enquanto

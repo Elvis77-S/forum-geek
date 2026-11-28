@@ -479,6 +479,15 @@ a {
   margin: 0 0 0.5rem;
 }
 
+.post-image {
+  display: block;
+  max-width: 100%;
+  max-height: 400px;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-bottom: 0.5rem;
+}
+
 .post-body {
   color: var(--text);
   white-space: pre-wrap;

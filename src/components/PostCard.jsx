@@ -62,6 +62,9 @@ export default function PostCard({ post, categoryId }) {
       ) : (
         <>
           <h3 className="post-title">{post.title}</h3>
+          {post.imageUrl && (
+            <img src={post.imageUrl} alt="" className="post-image" loading="lazy" />
+          )}
           <p className="post-body">{post.body}</p>
         </>
       )}
