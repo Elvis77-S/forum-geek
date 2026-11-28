@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { ref, remove, update } from 'firebase/database'
 import { db } from '../firebase'
 import { useAuth } from '../context/AuthContext'
@@ -64,9 +65,9 @@ export default function PostCard({ post, categoryId }) {
         </>
       )}
       <div className="post-meta">
-        <span className="post-author">
+        <Link to={`/profile/${post.authorId}`} className="post-author">
           {post.authorAvatar} {post.authorName}
-        </span>
+        </Link>
         <span className="post-time">{formatTimestamp(post.createdAt)}</span>
       </div>
       <LikeButton postId={post.id} categoryId={categoryId} likeCount={post.likeCount} />

@@ -3,6 +3,7 @@ import { AuthProvider, ProtectedRoute } from './context/AuthContext'
 import Login from './routes/Login'
 import CategoryList from './routes/CategoryList'
 import CategoryPage from './routes/CategoryPage'
+import ProfilePage from './routes/ProfilePage'
 
 function App() {
   return (
@@ -23,6 +24,14 @@ function App() {
             element={
               <ProtectedRoute>
                 <CategoryPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/profile/:uid"
+            element={
+              <ProtectedRoute>
+                <ProfilePage />
               </ProtectedRoute>
             }
           />

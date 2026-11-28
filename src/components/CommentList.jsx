@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { onValue, ref, remove, update } from 'firebase/database'
 import { db } from '../firebase'
 import { useAuth } from '../context/AuthContext'
@@ -29,9 +30,9 @@ function CommentItem({ comment, postId }) {
 
   return (
     <li className="comment-item">
-      <span className="comment-author">
+      <Link to={`/profile/${comment.authorId}`} className="comment-author">
         {comment.authorAvatar} {comment.authorName}
-      </span>
+      </Link>
       {isEditing ? (
         <>
           <input

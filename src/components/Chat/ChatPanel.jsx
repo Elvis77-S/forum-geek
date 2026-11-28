@@ -66,6 +66,7 @@ export default function ChatPanel({ categoryId }) {
           messages.map((message) => (
             <ChatMessage
               key={message.id}
+              authorId={message.authorId}
               authorName={message.authorName}
               authorAvatar={message.authorAvatar}
               text={message.text}

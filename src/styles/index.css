@@ -389,6 +389,7 @@ a {
 .post-author {
   min-width: 0;
   overflow-wrap: anywhere;
+  text-decoration: none;
 }
 
 .post-card > button,
@@ -441,6 +442,7 @@ a {
 .comment-author {
   font-weight: 600;
   margin-right: 0.5rem;
+  text-decoration: none;
 }
 
 .comment-body {
@@ -525,6 +527,7 @@ a {
   font-size: 0.75rem;
   font-weight: 600;
   color: var(--text-muted);
+  text-decoration: none;
 }
 
 .chat-message-text {
@@ -545,4 +548,16 @@ a {
 
 .chat-input-form input {
   flex: 1;
+}
+
+/* Profile */
+.profile-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.profile-avatar {
+  font-size: 2.5rem;
 }

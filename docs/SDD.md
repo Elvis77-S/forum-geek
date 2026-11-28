@@ -183,6 +183,23 @@ Notas:
           ".validate": "newData.child('authorId').val() === auth.uid"
         }
       }
+    },
+    "reactions": {
+      "$postId": {
+        ".read": "auth != null",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.isString()"
+        }
+      }
+    },
+    "presence": {
+      "$category": {
+        ".read": "auth != null",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid"
+        }
+      }
     }
   }
 }
@@ -203,6 +220,13 @@ Regra geral: exige autenticação para ler/escrever qualquer coisa; só o
 autor de um registro pode criar/alterar o próprio registro. `likeCount`
 em `posts` fica de fora dessa validação estrita por simplicidade (MVP) —
 risco aceito, documentado abaixo.
+
+> **V2 (2026-11-27):** adicionadas as regras de `reactions` (uma reação
+> por usuário por post, só o próprio usuário escreve a própria) e
+> `presence` (indicador de "quem está online" no chat, só o próprio
+> usuário escreve a própria entrada). Nenhuma mudança nas regras de
+> `posts`/`comments`/`chats`: editar e excluir pelo autor já eram
+> permitidos pela regra existente.
 
 ## Fluxos principais
 
