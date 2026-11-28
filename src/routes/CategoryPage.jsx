@@ -39,6 +39,7 @@ export default function CategoryPage() {
   return (
     <div className="category-page">
       <TopBar showBack />
+      <div className="category-banner hex-pattern" style={{ backgroundColor: category.color }} />
       <h1 style={{ borderColor: category.color }}>
         {category.icon} {category.name}
       </h1>

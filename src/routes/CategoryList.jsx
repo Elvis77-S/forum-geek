@@ -15,6 +15,10 @@ export default function CategoryList() {
             className="category-card"
             style={{ borderColor: category.color }}
           >
+            <span
+              className="hex-pattern category-card-pattern"
+              style={{ backgroundColor: category.color }}
+            />
             <span className="category-icon">{category.icon}</span>
             <span className="category-name">{category.name}</span>
           </Link>
