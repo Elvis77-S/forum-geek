@@ -9,6 +9,7 @@ export default function TopBar({ showBack }) {
       <div className="topbar-left">
         <img src="/logo.png" alt="Corporação Cápsula" className="brand-logo-small" />
         {showBack && <Link to="/">← Categorias</Link>}
+        <Link to="/feed">🌐 Feed Geral</Link>
       </div>
       <div className="topbar-right">
         <span className="topbar-user">
