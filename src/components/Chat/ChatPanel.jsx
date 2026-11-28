@@ -38,7 +38,7 @@ export default function ChatPanel({ categoryId }) {
   useEffect(() => {
     const container = messagesContainerRef.current
     if (container) container.scrollTop = container.scrollHeight
-  }, [messages])
+  }, [messages, loading])
 
   async function handleSubmit(e) {
     e.preventDefault()

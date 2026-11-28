@@ -7,8 +7,9 @@ import {
   signOut,
   updateProfile,
 } from 'firebase/auth'
-import { onValue, ref, set } from 'firebase/database'
+import { onValue, ref, set, update } from 'firebase/database'
 import { auth, db } from '../firebase'
+import { CATEGORIES } from '../data/categories'
 
 export function isValidSignup(email, password, displayName) {
   return (
@@ -65,6 +66,16 @@ export function AuthProvider({ children }) {
   }
 
   async function logOut() {
+    // Clear this user's presence in every category before signing out:
+    // once signed out, the RTDB rules would reject the removal, leaving a
+    // stale "online" entry behind (final-review finding).
+    if (user) {
+      const presenceClears = {}
+      for (const category of CATEGORIES) {
+        presenceClears[`presence/${category.id}/${user.uid}`] = null
+      }
+      await update(ref(db), presenceClears)
+    }
     await signOut(auth)
   }
 

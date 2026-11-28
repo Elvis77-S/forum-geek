@@ -13,6 +13,7 @@ export default function ProfilePage() {
   const [postsByCategory, setPostsByCategory] = useState(
     CATEGORIES.map((category) => ({ categoryId: category.id, posts: [] })),
   )
+  const [loadedCategoryIds, setLoadedCategoryIds] = useState(() => new Set())
 
   useEffect(() => {
     get(ref(db, `users/${uid}`)).then((snapshot) => {
@@ -31,6 +32,7 @@ export default function ProfilePage() {
             entry.categoryId === category.id ? { ...entry, posts } : entry,
           ),
         )
+        setLoadedCategoryIds((prev) => new Set(prev).add(category.id))
       }),
     )
 
@@ -38,6 +40,7 @@ export default function ProfilePage() {
   }, [])
 
   const userPosts = collectUserPosts(postsByCategory, uid)
+  const postsLoading = loadedCategoryIds.size < CATEGORIES.length
 
   if (profileLoading) {
     return (
@@ -70,7 +73,9 @@ export default function ProfilePage() {
         </div>
       </div>
 
-      {userPosts.length === 0 ? (
+      {postsLoading ? (
+        <div className="skeleton-block post-skeleton" />
+      ) : userPosts.length === 0 ? (
         <p className="empty-state">Ainda não postou nada por aqui.</p>
       ) : (
         <div className="category-feed">
