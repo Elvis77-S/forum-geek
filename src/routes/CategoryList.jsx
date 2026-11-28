@@ -1,21 +1,11 @@
 import { Link } from 'react-router-dom'
-import { useAuth } from '../context/AuthContext'
 import { CATEGORIES } from '../data/categories'
+import TopBar from '../components/TopBar'
 
 export default function CategoryList() {
-  const { logOut } = useAuth()
-
   return (
     <div className="category-list-page">
-      <header>
-        <div className="brand-row">
-          <img src="/logo.png" alt="Corporação Cápsula" className="brand-logo-small" />
-          <h1>Corporação Cápsula</h1>
-        </div>
-        <button type="button" onClick={logOut}>
-          Sair
-        </button>
-      </header>
+      <TopBar />
 
       <div className="category-grid">
         {CATEGORIES.map((category) => (

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { onValue, ref } from 'firebase/database'
 import { db } from '../firebase'
 import { CATEGORIES } from '../data/categories'
@@ -7,6 +7,7 @@ import { sortByCreatedAtDesc } from '../utils/sortByCreatedAtDesc'
 import ChatPanel from '../components/Chat/ChatPanel'
 import PostForm from '../components/PostForm'
 import PostCard from '../components/PostCard'
+import TopBar from '../components/TopBar'
 
 export default function CategoryPage() {
   const { categoryId } = useParams()
@@ -29,7 +30,7 @@ export default function CategoryPage() {
   if (!category) {
     return (
       <div className="category-page">
-        <Link to="/">← Voltar</Link>
+        <TopBar showBack />
         <p>Categoria não encontrada</p>
       </div>
     )
@@ -37,7 +38,7 @@ export default function CategoryPage() {
 
   return (
     <div className="category-page">
-      <Link to="/">← Voltar</Link>
+      <TopBar showBack />
       <h1 style={{ borderColor: category.color }}>
         {category.icon} {category.name}
       </h1>
