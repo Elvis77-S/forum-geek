@@ -163,7 +163,7 @@ Notas:
           },
           "poll": {
             "options": {
-              ".validate": "(!data.exists() && newData.child('0').exists() && newData.child('1').exists() && newData.numChildren() <= 4) || (data.exists() && newData.val() === data.val())",
+              ".validate": "(!data.exists() && newData.child('0').exists() && newData.child('1').exists()) || (data.exists() && newData.val() === data.val())",
               "$i": {
                 ".validate": "$i.matches(/^[0-3]$/) && newData.isString() && newData.val().length > 0 && newData.val().length <= 100"
               }
@@ -178,7 +178,7 @@ Notas:
           ".read": "auth != null",
           "$uid": {
             ".write": "auth != null && auth.uid === $uid",
-            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < root.child('posts/' + $category + '/' + $postId + '/poll/options').numChildren()"
+            ".validate": "newData.isNumber() && newData.val() >= 0 && root.child('posts/' + $category + '/' + $postId + '/poll/options/' + newData.val()).exists()"
           }
         }
       }
@@ -375,10 +375,18 @@ risco aceito, documentado abaixo.
 > && newData.child('1').exists()` no lugar de `hasChildren([...])` (em
 > todas as regras que usavam esse padrão — `poll/options`,
 > `notifications`, `dms`, `userConversations`, `favorites`, `reports`), e
-> removi a checagem de voto fracionário em `pollVotes` (o bound check
-> `< numChildren()` continua garantindo que o índice é uma opção válida,
-> só não barra mais um valor como `0.5`, risco baixo e aceito). O JSON
-> completo logo acima já reflete essa correção.
+> removi a checagem de voto fracionário em `pollVotes`.
+>
+> **Segunda correção de sintaxe (2026-11-28):** o console também rejeitou
+> `numChildren()` ("No such method/property"), usado em dois lugares: no
+> limite de 4 opções da enquete (`poll/options`) e no bound check de
+> `pollVotes`. Nenhum dos dois precisa de `numChildren()`: o limite de 4
+> opções já é garantido pela regra de cada opção (`$i.matches(/^[0-3]$/)`
+> só aceita as chaves 0 a 3, então uma 5ª opção nunca passa); e o bound
+> check do voto virou `root.child('.../poll/options/' + newData.val()).exists()`
+> — confere diretamente se aquele índice de opção existe, em vez de
+> comparar com a contagem total. O JSON completo logo acima já reflete
+> as duas correções.
 
 ## Fluxos principais
 
