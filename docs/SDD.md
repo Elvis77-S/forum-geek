@@ -149,7 +149,7 @@ Notas:
       "$category": {
         ".read": "auth != null",
         "$postId": {
-          ".write": "auth != null && (!data.exists() || data.child('authorId').val() === auth.uid)",
+          ".write": "auth != null && (!data.exists() || data.child('authorId').val() === auth.uid || (auth.uid === 'Qx8EeubYmWgOr9UriEX4dVIqtCa2' && !newData.exists()))",
           ".validate": "newData.child('authorId').val() === (data.exists() ? data.child('authorId').val() : auth.uid)",
           "likeCount": {
             ".write": "auth != null",
@@ -170,7 +170,7 @@ Notas:
       "$postId": {
         ".read": "auth != null",
         "$commentId": {
-          ".write": "auth != null && (!data.exists() || data.child('authorId').val() === auth.uid)",
+          ".write": "auth != null && (!data.exists() || data.child('authorId').val() === auth.uid || (auth.uid === 'Qx8EeubYmWgOr9UriEX4dVIqtCa2' && !newData.exists()))",
           ".validate": "newData.child('authorId').val() === auth.uid"
         }
       }
@@ -252,6 +252,13 @@ Notas:
           ".validate": "newData.hasChildren(['categoryId','savedAt']) && newData.child('categoryId').isString() && newData.child('savedAt').isNumber()"
         }
       }
+    },
+    "reports": {
+      ".read": "auth != null && auth.uid === 'Qx8EeubYmWgOr9UriEX4dVIqtCa2'",
+      "$reportId": {
+        ".write": "auth != null && ((!data.exists() && newData.child('reporterId').val() === auth.uid) || (data.exists() && auth.uid === 'Qx8EeubYmWgOr9UriEX4dVIqtCa2'))",
+        ".validate": "newData.hasChildren(['targetType','postId','categoryId','reporterId','reporterName','reason','createdAt'])"
+      }
     }
   }
 }
@@ -312,6 +319,17 @@ risco aceito, documentado abaixo.
 > PWA, navegação mobile, acessibilidade, formatação rica em texto, link
 > direto pra post e posts salvos — nenhum desses exige mudança nas
 > regras do banco.
+>
+> **Denúncias e moderação (2026-11-28):** adicionado `reports` (qualquer
+> usuário autenticado pode criar uma denúncia citando a si mesmo como
+> `reporterId`; só a conta admin pode ler, descartar ou agir sobre
+> denúncias existentes). As regras de `posts`/`comments` ganharam uma
+> permissão adicional: a conta admin (uid fixo, hardcoded na regra e em
+> `src/config/admin.js`) pode **excluir** (nunca editar) o post ou
+> comentário de qualquer pessoa — `!newData.exists()` garante que essa
+> permissão extra só vale para apagar, nunca para reescrever conteúdo
+> alheio. Essa é uma capacidade nova e deliberada: a partir desta versão,
+> a conta admin pode remover conteúdo de qualquer usuário do fórum.
 
 ## Fluxos principais
 

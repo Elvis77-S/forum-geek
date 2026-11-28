@@ -10,6 +10,7 @@ import InboxPage from './routes/InboxPage'
 import DmThreadPage from './routes/DmThreadPage'
 import PostDetailPage from './routes/PostDetailPage'
 import SavedPostsPage from './routes/SavedPostsPage'
+import AdminReportsPage from './routes/AdminReportsPage'
 
 function App() {
   return (
@@ -86,6 +87,14 @@ function App() {
             element={
               <ProtectedRoute>
                 <SavedPostsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/reports"
+            element={
+              <ProtectedRoute>
+                <AdminReportsPage />
               </ProtectedRoute>
             }
           />

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useTheme } from '../hooks/useTheme'
+import { ADMIN_UID } from '../config/admin'
 import BrandMark from './BrandMark'
 import NotificationBell from './NotificationBell'
 
@@ -17,6 +18,7 @@ export default function TopBar() {
           <Link to="/communities">Comunidades</Link>
           <Link to="/messages">Mensagens</Link>
           <Link to="/saved">Salvos</Link>
+          {user?.uid === ADMIN_UID && <Link to="/admin/reports">Denúncias</Link>}
         </span>
       </div>
       <div className="topbar-right">
