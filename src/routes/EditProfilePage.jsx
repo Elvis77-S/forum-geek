@@ -44,6 +44,7 @@ export default function EditProfilePage() {
           onChange={(e) => setDisplayName(e.target.value)}
           placeholder="Nome de exibição"
         />
+        <p className="avatar-picker-label">Escolha seu avatar:</p>
         <div className="avatar-picker">
           {AVATAR_OPTIONS.map((option) => (
             <button

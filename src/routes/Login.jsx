@@ -65,6 +65,7 @@ export default function Login() {
               onChange={(e) => setDisplayName(e.target.value)}
               required
             />
+            <p className="avatar-picker-label">Escolha seu avatar:</p>
             <div className="avatar-picker">
               {AVATAR_OPTIONS.map((option) => (
                 <button

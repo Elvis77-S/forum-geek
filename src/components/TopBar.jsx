@@ -3,9 +3,10 @@ import { useAuth } from '../context/AuthContext'
 import { useTheme } from '../hooks/useTheme'
 import { ADMIN_UID } from '../config/admin'
 import NotificationBell from './NotificationBell'
+import UserMenu from './UserMenu'
 
 export default function TopBar() {
-  const { user, avatar, logOut } = useAuth()
+  const { user } = useAuth()
   const { theme, toggle } = useTheme()
 
   return (
@@ -31,12 +32,7 @@ export default function TopBar() {
           {theme === 'dark' ? '☀️' : '🌙'}
         </button>
         <NotificationBell />
-        <Link to={`/profile/${user?.uid}`} className="topbar-user">
-          {avatar} {user?.displayName}
-        </Link>
-        <button type="button" onClick={logOut}>
-          Sair
-        </button>
+        <UserMenu />
       </div>
     </div>
   )

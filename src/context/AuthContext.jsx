@@ -7,7 +7,7 @@ import {
   signOut,
   updateProfile,
 } from 'firebase/auth'
-import { onValue, ref, set, update } from 'firebase/database'
+import { get, onValue, ref, set, update } from 'firebase/database'
 import { auth, db } from '../firebase'
 import { CATEGORIES } from '../data/categories'
 import BottomTabBar from '../components/BottomTabBar'
@@ -43,6 +43,21 @@ export function AuthProvider({ children }) {
       setAvatar(null)
       return undefined
     }
+
+    // Self-heal: some accounts (created directly in the Firebase console,
+    // or predating the `users/<uid>` profile table) have no profile
+    // record, which breaks "ver meu perfil" with "Usuário não encontrado".
+    // Backfill it from the Auth profile the first time we see this.
+    get(ref(db, `users/${user.uid}`)).then((snapshot) => {
+      if (!snapshot.exists()) {
+        set(ref(db, `users/${user.uid}`), {
+          displayName: user.displayName || 'Sem nome',
+          avatar: '🦸',
+          createdAt: Date.now(),
+        })
+      }
+    })
+
     const unsubscribe = onValue(ref(db, `users/${user.uid}/avatar`), (snapshot) => {
       setAvatar(snapshot.val())
     })

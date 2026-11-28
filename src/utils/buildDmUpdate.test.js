@@ -36,4 +36,22 @@ describe('buildDmUpdate', () => {
       lastMessageAt: 123,
     })
   })
+
+  it('usa um avatar de reserva quando o remetente ou o destinatário não têm avatar salvo, para não perder o campo (e a mensagem) na validação do Firebase', () => {
+    const update = buildDmUpdate({
+      conversationId: 'u1_u2',
+      messageId: 'm1',
+      text: 'oi',
+      createdAt: 123,
+      senderId: 'u1',
+      senderName: 'Fulano',
+      senderAvatar: null,
+      recipientId: 'u2',
+      recipientName: 'Ciclano',
+      recipientAvatar: null,
+    })
+
+    expect(update['userConversations/u1/u1_u2'].otherAvatar).toBe('👤')
+    expect(update['userConversations/u2/u1_u2'].otherAvatar).toBe('👤')
+  })
 })
