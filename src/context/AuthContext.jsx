@@ -7,7 +7,7 @@ import {
   signOut,
   updateProfile,
 } from 'firebase/auth'
-import { ref, set } from 'firebase/database'
+import { onValue, ref, set } from 'firebase/database'
 import { auth, db } from '../firebase'
 
 export function isValidSignup(email, password, displayName) {
@@ -26,6 +26,7 @@ const AuthContext = createContext(null)
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [avatar, setAvatar] = useState(null)
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
@@ -34,6 +35,17 @@ export function AuthProvider({ children }) {
     })
     return unsubscribe
   }, [])
+
+  useEffect(() => {
+    if (!user) {
+      setAvatar(null)
+      return undefined
+    }
+    const unsubscribe = onValue(ref(db, `users/${user.uid}/avatar`), (snapshot) => {
+      setAvatar(snapshot.val())
+    })
+    return unsubscribe
+  }, [user])
 
   async function signUp(email, password, displayName, avatar) {
     if (!isValidSignup(email, password, displayName)) {
@@ -57,7 +69,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, signUp, logIn, logOut }}>
+    <AuthContext.Provider value={{ user, loading, avatar, signUp, logIn, logOut }}>
       {children}
     </AuthContext.Provider>
   )

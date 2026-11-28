@@ -4,7 +4,7 @@ import { db } from '../firebase'
 import { useAuth } from '../context/AuthContext'
 
 export default function CommentForm({ postId }) {
-  const { user } = useAuth()
+  const { user, avatar } = useAuth()
   const [body, setBody] = useState('')
 
   async function handleSubmit(e) {
@@ -14,6 +14,7 @@ export default function CommentForm({ postId }) {
     await push(ref(db, `comments/${postId}`), {
       authorId: user.uid,
       authorName: user.displayName,
+      authorAvatar: avatar,
       body: body.trim(),
       createdAt: Date.now(),
     })

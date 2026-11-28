@@ -149,7 +149,12 @@ Notas:
       "$category": {
         ".read": "auth != null",
         "$postId": {
-          ".write": "auth != null && (!data.exists() || data.child('authorId').val() === auth.uid)"
+          ".write": "auth != null && (!data.exists() || data.child('authorId').val() === auth.uid)",
+          ".validate": "newData.child('authorId').val() === (data.exists() ? data.child('authorId').val() : auth.uid)",
+          "likeCount": {
+            ".write": "auth != null",
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          }
         }
       }
     },
@@ -157,7 +162,8 @@ Notas:
       "$postId": {
         ".read": "auth != null",
         "$commentId": {
-          ".write": "auth != null && (!data.exists() || data.child('authorId').val() === auth.uid)"
+          ".write": "auth != null && (!data.exists() || data.child('authorId').val() === auth.uid)",
+          ".validate": "newData.child('authorId').val() === auth.uid"
         }
       }
     },
@@ -173,13 +179,25 @@ Notas:
       "$category": {
         ".read": "auth != null",
         "$messageId": {
-          ".write": "auth != null && (!data.exists() || data.child('authorId').val() === auth.uid)"
+          ".write": "auth != null && (!data.exists() || data.child('authorId').val() === auth.uid)",
+          ".validate": "newData.child('authorId').val() === auth.uid"
         }
       }
     }
   }
 }
 ```
+
+> **Revisão pós-review (2026-11-27):** a versão original destas regras tinha
+> dois problemas encontrados na revisão final de código: (1) `likeCount` só
+> podia ser alterado pelo próprio autor do post, o que impedia curtidas de
+> qualquer outro usuário (quebrava o próprio requisito de curtidas); (2) o
+> `.write` com `!data.exists()` permitia criar um post/comentário/mensagem
+> com **qualquer** `authorId`, inclusive o de outra pessoa, por quem
+> estivesse autenticado (forjável via DevTools). O `.validate` em cada nível
+> corrige os dois: garante que `authorId` só pode ser o do próprio usuário
+> na criação, e libera `likeCount` para qualquer usuário autenticado
+> incrementar/decrementar.
 
 Regra geral: exige autenticação para ler/escrever qualquer coisa; só o
 autor de um registro pode criar/alterar o próprio registro. `likeCount`

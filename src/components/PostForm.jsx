@@ -4,7 +4,7 @@ import { db } from '../firebase'
 import { useAuth } from '../context/AuthContext'
 
 export default function PostForm({ categoryId }) {
-  const { user } = useAuth()
+  const { user, avatar } = useAuth()
   const [title, setTitle] = useState('')
   const [body, setBody] = useState('')
 
@@ -15,6 +15,7 @@ export default function PostForm({ categoryId }) {
     await push(ref(db, `posts/${categoryId}`), {
       authorId: user.uid,
       authorName: user.displayName,
+      authorAvatar: avatar,
       title: title.trim(),
       body: body.trim(),
       createdAt: Date.now(),

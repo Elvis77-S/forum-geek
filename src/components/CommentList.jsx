@@ -23,7 +23,9 @@ export default function CommentList({ postId }) {
     <ul className="comment-list">
       {comments.map((comment) => (
         <li key={comment.id} className="comment-item">
-          <span className="comment-author">{comment.authorName}</span>
+          <span className="comment-author">
+            {comment.authorAvatar} {comment.authorName}
+          </span>
           <p className="comment-body">{comment.body}</p>
           <span className="comment-time">{formatTimestamp(comment.createdAt)}</span>
         </li>

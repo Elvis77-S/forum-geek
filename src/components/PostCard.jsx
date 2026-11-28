@@ -12,10 +12,12 @@ export default function PostCard({ post, categoryId }) {
       <h3 className="post-title">{post.title}</h3>
       <p className="post-body">{post.body}</p>
       <div className="post-meta">
-        <span className="post-author">{post.authorName}</span>
+        <span className="post-author">
+          {post.authorAvatar} {post.authorName}
+        </span>
         <span className="post-time">{formatTimestamp(post.createdAt)}</span>
       </div>
-      <LikeButton postId={post.id} categoryId={categoryId} initialLikeCount={post.likeCount} />
+      <LikeButton postId={post.id} categoryId={categoryId} likeCount={post.likeCount} />
       <button type="button" onClick={() => setCommentsOpen(!commentsOpen)}>
         💬 Comentários
       </button>

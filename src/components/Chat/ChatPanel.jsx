@@ -5,10 +5,11 @@ import { useAuth } from '../../context/AuthContext'
 import ChatMessage from './ChatMessage'
 
 export default function ChatPanel({ categoryId }) {
-  const { user } = useAuth()
+  const { user, avatar } = useAuth()
   const [messages, setMessages] = useState([])
   const [text, setText] = useState('')
   const messagesById = useRef(new Map())
+  const messagesContainerRef = useRef(null)
 
   useEffect(() => {
     messagesById.current = new Map()
@@ -26,6 +27,11 @@ export default function ChatPanel({ categoryId }) {
     return unsubscribe
   }, [categoryId])
 
+  useEffect(() => {
+    const container = messagesContainerRef.current
+    if (container) container.scrollTop = container.scrollHeight
+  }, [messages])
+
   async function handleSubmit(e) {
     e.preventDefault()
     if (text.trim() === '') return
@@ -33,6 +39,7 @@ export default function ChatPanel({ categoryId }) {
     await push(ref(db, `chats/${categoryId}`), {
       authorId: user.uid,
       authorName: user.displayName,
+      authorAvatar: avatar,
       text: text.trim(),
       createdAt: Date.now(),
     })
@@ -41,11 +48,12 @@ export default function ChatPanel({ categoryId }) {
 
   return (
     <div className="chat-panel">
-      <div className="chat-messages">
+      <div className="chat-messages" ref={messagesContainerRef}>
         {messages.map((message) => (
           <ChatMessage
             key={message.id}
             authorName={message.authorName}
+            authorAvatar={message.authorAvatar}
             text={message.text}
             createdAt={message.createdAt}
             isOwnMessage={message.authorId === user?.uid}
