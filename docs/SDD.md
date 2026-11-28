@@ -235,6 +235,15 @@ Notas:
           ".validate": "newData.hasChildren(['otherUid','otherName','otherAvatar','lastMessage','lastMessageAt']) && newData.child('lastMessageAt').isNumber() && newData.child('lastMessage').isString()"
         }
       }
+    },
+    "favorites": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$postId": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.hasChildren(['categoryId','savedAt']) && newData.child('categoryId').isString() && newData.child('savedAt').isNumber()"
+        }
+      }
     }
   }
 }

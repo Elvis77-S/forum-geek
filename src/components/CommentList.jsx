@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { onValue, ref, remove, update } from 'firebase/database'
+import { onValue, push, ref, remove, update } from 'firebase/database'
 import { db } from '../firebase'
 import { useAuth } from '../context/AuthContext'
 import { formatTimestamp } from '../utils/formatTime'
+import { buildReport } from '../utils/buildReport'
 import RichText from './RichText'
 
-function CommentItem({ comment, postId }) {
+function CommentItem({ comment, postId, categoryId }) {
   const { user } = useAuth()
   const [isEditing, setIsEditing] = useState(false)
   const [editBody, setEditBody] = useState(comment.body)
@@ -30,6 +31,23 @@ function CommentItem({ comment, postId }) {
   async function handleDelete() {
     if (!window.confirm('Excluir este comentário?')) return
     await remove(ref(db, `comments/${postId}/${comment.id}`))
+  }
+
+  async function handleReport() {
+    const reason = window.prompt('Por que você está denunciando este comentário?')
+    if (!reason || reason.trim() === '') return
+    await push(
+      ref(db, 'reports'),
+      buildReport({
+        targetType: 'comment',
+        postId,
+        categoryId,
+        commentId: comment.id,
+        reporterId: user.uid,
+        reporterName: user.displayName,
+        reason: reason.trim(),
+      }),
+    )
   }
 
   return (
@@ -60,7 +78,7 @@ function CommentItem({ comment, postId }) {
             {formatTimestamp(comment.createdAt)}
             {comment.editedAt && <span className="edited-tag"> (editado)</span>}
           </span>
-          {isAuthor && (
+          {isAuthor ? (
             <>
               <button type="button" onClick={startEditing}>
                 Editar
@@ -69,6 +87,10 @@ function CommentItem({ comment, postId }) {
                 Excluir
               </button>
             </>
+          ) : (
+            <button type="button" onClick={handleReport} aria-label="Denunciar comentário">
+              🚩 Denunciar
+            </button>
           )}
         </>
       )}
@@ -76,7 +98,7 @@ function CommentItem({ comment, postId }) {
   )
 }
 
-export default function CommentList({ postId }) {
+export default function CommentList({ postId, categoryId }) {
   const [comments, setComments] = useState([])
   const [loading, setLoading] = useState(true)
 
@@ -105,7 +127,7 @@ export default function CommentList({ postId }) {
   return (
     <ul className="comment-list">
       {comments.map((comment) => (
-        <CommentItem key={comment.id} comment={comment} postId={postId} />
+        <CommentItem key={comment.id} comment={comment} postId={postId} categoryId={categoryId} />
       ))}
     </ul>
   )

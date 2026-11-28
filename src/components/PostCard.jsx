@@ -1,13 +1,16 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ref, remove, update } from 'firebase/database'
+import { push, ref, remove, update } from 'firebase/database'
 import { db } from '../firebase'
 import { useAuth } from '../context/AuthContext'
 import { formatTimestamp } from '../utils/formatTime'
+import { buildPostUrl } from '../utils/buildPostUrl'
+import { buildReport } from '../utils/buildReport'
 import CommentList from './CommentList'
 import CommentForm from './CommentForm'
 import LikeButton from './LikeButton'
 import ReactionBar from './ReactionBar'
+import SaveButton from './SaveButton'
 import RichText from './RichText'
 
 export default function PostCard({ post, categoryId }) {
@@ -16,6 +19,7 @@ export default function PostCard({ post, categoryId }) {
   const [isEditing, setIsEditing] = useState(false)
   const [editTitle, setEditTitle] = useState(post.title)
   const [editBody, setEditBody] = useState(post.body)
+  const [copied, setCopied] = useState(false)
 
   const isAuthor = post.authorId === user?.uid
 
@@ -38,6 +42,28 @@ export default function PostCard({ post, categoryId }) {
   async function handleDelete() {
     if (!window.confirm('Excluir este post?')) return
     await remove(ref(db, `posts/${categoryId}/${post.id}`))
+  }
+
+  async function handleCopyLink() {
+    await navigator.clipboard.writeText(buildPostUrl(window.location.origin, categoryId, post.id))
+    setCopied(true)
+    setTimeout(() => setCopied(false), 1500)
+  }
+
+  async function handleReport() {
+    const reason = window.prompt('Por que você está denunciando este post?')
+    if (!reason || reason.trim() === '') return
+    await push(
+      ref(db, 'reports'),
+      buildReport({
+        targetType: 'post',
+        postId: post.id,
+        categoryId,
+        reporterId: user.uid,
+        reporterName: user.displayName,
+        reason: reason.trim(),
+      }),
+    )
   }
 
   return (
@@ -84,6 +110,10 @@ export default function PostCard({ post, categoryId }) {
         postAuthorId={post.authorId}
       />
       <ReactionBar postId={post.id} categoryId={categoryId} postAuthorId={post.authorId} />
+      <SaveButton postId={post.id} categoryId={categoryId} />
+      <button type="button" onClick={handleCopyLink} aria-label="Copiar link do post">
+        {copied ? 'Link copiado!' : '🔗 Copiar link'}
+      </button>
       <button
         type="button"
         onClick={() => setCommentsOpen(!commentsOpen)}
@@ -101,9 +131,14 @@ export default function PostCard({ post, categoryId }) {
           </button>
         </>
       )}
+      {!isAuthor && (
+        <button type="button" onClick={handleReport} aria-label="Denunciar post">
+          🚩 Denunciar
+        </button>
+      )}
       {commentsOpen && (
         <div className="post-comments">
-          <CommentList postId={post.id} />
+          <CommentList postId={post.id} categoryId={categoryId} />
           <CommentForm postId={post.id} categoryId={categoryId} postAuthorId={post.authorId} />
         </div>
       )}

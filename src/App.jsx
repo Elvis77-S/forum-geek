@@ -8,6 +8,8 @@ import EditProfilePage from './routes/EditProfilePage'
 import GeneralFeedPage from './routes/GeneralFeedPage'
 import InboxPage from './routes/InboxPage'
 import DmThreadPage from './routes/DmThreadPage'
+import PostDetailPage from './routes/PostDetailPage'
+import SavedPostsPage from './routes/SavedPostsPage'
 
 function App() {
   return (
@@ -40,6 +42,14 @@ function App() {
             }
           />
           <Route
+            path="/category/:categoryId/post/:postId"
+            element={
+              <ProtectedRoute>
+                <PostDetailPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="/profile/edit"
             element={
               <ProtectedRoute>
@@ -68,6 +78,14 @@ function App() {
             element={
               <ProtectedRoute>
                 <DmThreadPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/saved"
+            element={
+              <ProtectedRoute>
+                <SavedPostsPage />
               </ProtectedRoute>
             }
           />
