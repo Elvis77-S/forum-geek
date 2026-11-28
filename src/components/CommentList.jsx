@@ -4,6 +4,7 @@ import { onValue, ref, remove, update } from 'firebase/database'
 import { db } from '../firebase'
 import { useAuth } from '../context/AuthContext'
 import { formatTimestamp } from '../utils/formatTime'
+import RichText from './RichText'
 
 function CommentItem({ comment, postId }) {
   const { user } = useAuth()
@@ -52,7 +53,9 @@ function CommentItem({ comment, postId }) {
         </>
       ) : (
         <>
-          <p className="comment-body">{comment.body}</p>
+          <p className="comment-body">
+            <RichText text={comment.body} />
+          </p>
           <span className="comment-time">
             {formatTimestamp(comment.createdAt)}
             {comment.editedAt && <span className="edited-tag"> (editado)</span>}

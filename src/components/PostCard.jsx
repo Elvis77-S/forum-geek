@@ -8,6 +8,7 @@ import CommentList from './CommentList'
 import CommentForm from './CommentForm'
 import LikeButton from './LikeButton'
 import ReactionBar from './ReactionBar'
+import RichText from './RichText'
 
 export default function PostCard({ post, categoryId }) {
   const { user } = useAuth()
@@ -62,7 +63,9 @@ export default function PostCard({ post, categoryId }) {
       ) : (
         <>
           <h3 className="post-title">{post.title}</h3>
-          <p className="post-body">{post.body}</p>
+          <p className="post-body">
+            <RichText text={post.body} />
+          </p>
         </>
       )}
       <div className="post-meta">
@@ -81,7 +84,11 @@ export default function PostCard({ post, categoryId }) {
         postAuthorId={post.authorId}
       />
       <ReactionBar postId={post.id} categoryId={categoryId} postAuthorId={post.authorId} />
-      <button type="button" onClick={() => setCommentsOpen(!commentsOpen)}>
+      <button
+        type="button"
+        onClick={() => setCommentsOpen(!commentsOpen)}
+        aria-expanded={commentsOpen}
+      >
         💬 Comentários
       </button>
       {isAuthor && !isEditing && (
