@@ -3,6 +3,7 @@ import { get, onChildAdded, push, query, ref, limitToLast } from 'firebase/datab
 import { db } from '../../firebase'
 import { useAuth } from '../../context/AuthContext'
 import ChatMessage from './ChatMessage'
+import PresenceList from './PresenceList'
 
 export default function ChatPanel({ categoryId }) {
   const { user, avatar } = useAuth()
@@ -55,6 +56,7 @@ export default function ChatPanel({ categoryId }) {
 
   return (
     <div className="chat-panel">
+      <PresenceList categoryId={categoryId} />
       <div className="chat-messages" ref={messagesContainerRef}>
         {loading && <div className="skeleton-block chat-skeleton" />}
         {!loading && messages.length === 0 && (
