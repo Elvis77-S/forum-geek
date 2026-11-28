@@ -5,10 +5,12 @@ import { formatTimestamp } from '../utils/formatTime'
 
 export default function CommentList({ postId }) {
   const [comments, setComments] = useState([])
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     const commentsRef = ref(db, `comments/${postId}`)
     const unsubscribe = onValue(commentsRef, (snapshot) => {
+      setLoading(false)
       const data = snapshot.val() || {}
       const list = Object.entries(data)
         .map(([id, value]) => ({ id, ...value }))
@@ -18,6 +20,14 @@ export default function CommentList({ postId }) {
 
     return unsubscribe
   }, [postId])
+
+  if (loading) {
+    return <div className="skeleton-block comment-skeleton" />
+  }
+
+  if (comments.length === 0) {
+    return <p className="empty-state">Nenhum comentário ainda.</p>
+  }
 
   return (
     <ul className="comment-list">

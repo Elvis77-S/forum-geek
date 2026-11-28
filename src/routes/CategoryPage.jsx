@@ -13,12 +13,14 @@ export default function CategoryPage() {
   const { categoryId } = useParams()
   const category = CATEGORIES.find((c) => c.id === categoryId)
   const [posts, setPosts] = useState([])
+  const [postsLoading, setPostsLoading] = useState(true)
 
   useEffect(() => {
     if (!category) return undefined
 
     const postsRef = ref(db, `posts/${categoryId}`)
     const unsubscribe = onValue(postsRef, (snapshot) => {
+      setPostsLoading(false)
       const data = snapshot.val() || {}
       const list = Object.entries(data).map(([id, value]) => ({ id, ...value }))
       setPosts(sortByCreatedAtDesc(list))
@@ -46,9 +48,17 @@ export default function CategoryPage() {
       <div className="category-page-layout">
         <section className="category-feed">
           <PostForm categoryId={categoryId} />
-          {posts.map((post) => (
-            <PostCard key={post.id} post={post} categoryId={categoryId} />
-          ))}
+          {postsLoading && (
+            <>
+              <div className="skeleton-block post-skeleton" />
+              <div className="skeleton-block post-skeleton" />
+            </>
+          )}
+          {!postsLoading && posts.length === 0 && (
+            <p className="empty-state">Nenhum post ainda. Seja o primeiro a postar!</p>
+          )}
+          {!postsLoading &&
+            posts.map((post) => <PostCard key={post.id} post={post} categoryId={categoryId} />)}
         </section>
         <ChatPanel categoryId={categoryId} />
       </div>

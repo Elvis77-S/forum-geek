@@ -296,6 +296,48 @@ a {
   gap: 1rem;
 }
 
+/* Loading and empty states */
+.skeleton-block {
+  border-radius: 12px;
+  background: linear-gradient(
+    90deg,
+    var(--bg-panel) 25%,
+    var(--bg-elevated) 50%,
+    var(--bg-panel) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+.post-skeleton {
+  height: 96px;
+  margin-bottom: 1rem;
+}
+
+.comment-skeleton {
+  height: 48px;
+}
+
+.chat-skeleton {
+  height: 64px;
+  margin: 0.5rem;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.empty-state {
+  color: var(--text-muted);
+  text-align: center;
+  padding: 1.5rem;
+}
+
 /* Posts */
 .post-form,
 .comment-form {
