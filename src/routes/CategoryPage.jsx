@@ -32,7 +32,7 @@ export default function CategoryPage() {
   if (!category) {
     return (
       <div className="category-page">
-        <TopBar showBack />
+        <TopBar />
         <p>Categoria não encontrada</p>
       </div>
     )
@@ -40,7 +40,7 @@ export default function CategoryPage() {
 
   return (
     <div className="category-page">
-      <TopBar showBack />
+      <TopBar />
       <div className="category-banner hex-pattern" style={{ backgroundColor: category.color }} />
       <h1 style={{ borderColor: category.color }}>
         <span

@@ -16,6 +16,14 @@ function App() {
             path="/"
             element={
               <ProtectedRoute>
+                <GeneralFeedPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/communities"
+            element={
+              <ProtectedRoute>
                 <CategoryList />
               </ProtectedRoute>
             }
@@ -33,14 +41,6 @@ function App() {
             element={
               <ProtectedRoute>
                 <ProfilePage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/feed"
-            element={
-              <ProtectedRoute>
-                <GeneralFeedPage />
               </ProtectedRoute>
             }
           />

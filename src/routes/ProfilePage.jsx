@@ -45,7 +45,7 @@ export default function ProfilePage() {
   if (profileLoading) {
     return (
       <div className="category-page">
-        <TopBar showBack />
+        <TopBar />
         <div className="skeleton-block post-skeleton" />
       </div>
     )
@@ -54,7 +54,7 @@ export default function ProfilePage() {
   if (!profile) {
     return (
       <div className="category-page">
-        <TopBar showBack />
+        <TopBar />
         <p className="empty-state">Usuário não encontrado.</p>
       </div>
     )
@@ -62,7 +62,7 @@ export default function ProfilePage() {
 
   return (
     <div className="category-page">
-      <TopBar showBack />
+      <TopBar />
       <div className="profile-header">
         <span className="profile-avatar">{profile.avatar}</span>
         <div>

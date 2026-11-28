@@ -38,7 +38,7 @@ export default function GeneralFeedPage() {
 
   return (
     <div className="category-page">
-      <TopBar showBack />
+      <TopBar />
       <h1>🌐 Feed Geral</h1>
 
       <div className="category-feed">
