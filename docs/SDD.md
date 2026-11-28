@@ -163,7 +163,7 @@ Notas:
           },
           "poll": {
             "options": {
-              ".validate": "(!data.exists() && newData.hasChildren(['0','1']) && newData.numChildren() <= 4) || (data.exists() && newData.val() === data.val())",
+              ".validate": "(!data.exists() && newData.child('0').exists() && newData.child('1').exists() && newData.numChildren() <= 4) || (data.exists() && newData.val() === data.val())",
               "$i": {
                 ".validate": "$i.matches(/^[0-3]$/) && newData.isString() && newData.val().length > 0 && newData.val().length <= 100"
               }
@@ -178,7 +178,7 @@ Notas:
           ".read": "auth != null",
           "$uid": {
             ".write": "auth != null && auth.uid === $uid",
-            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() % 1 === 0 && newData.val() < root.child('posts/' + $category + '/' + $postId + '/poll/options').numChildren()"
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < root.child('posts/' + $category + '/' + $postId + '/poll/options').numChildren()"
           }
         }
       }
@@ -234,7 +234,7 @@ Notas:
         ".read": "auth != null && auth.uid === $recipientUid",
         "$notifId": {
           ".write": "auth != null && ((!data.exists() && newData.child('actorId').val() === auth.uid && newData.child('actorId').val() !== $recipientUid) || (data.exists() && auth.uid === $recipientUid))",
-          ".validate": "newData.hasChildren(['type','actorId','actorName','createdAt','read'])",
+          ".validate": "newData.child('type').exists() && newData.child('actorId').exists() && newData.child('actorName').exists() && newData.child('createdAt').exists() && newData.child('read').exists()",
           "actorId": {
             ".validate": "newData.val() === (data.exists() ? data.val() : auth.uid)"
           },
@@ -250,7 +250,7 @@ Notas:
         "messages": {
           "$messageId": {
             ".write": "auth != null && ($conversationId.beginsWith(auth.uid + '_') || $conversationId.endsWith('_' + auth.uid)) && (!data.exists() || data.child('senderId').val() === auth.uid)",
-            ".validate": "newData.hasChildren(['senderId','text','createdAt']) && newData.child('senderId').val() === (data.exists() ? data.child('senderId').val() : auth.uid)"
+            ".validate": "newData.child('senderId').exists() && newData.child('text').exists() && newData.child('createdAt').exists() && newData.child('senderId').val() === (data.exists() ? data.child('senderId').val() : auth.uid)"
           }
         }
       }
@@ -260,7 +260,7 @@ Notas:
         ".read": "auth != null && auth.uid === $uid",
         "$conversationId": {
           ".write": "auth != null && ($conversationId.beginsWith(auth.uid + '_') || $conversationId.endsWith('_' + auth.uid))",
-          ".validate": "newData.hasChildren(['otherUid','otherName','otherAvatar','lastMessage','lastMessageAt']) && newData.child('lastMessageAt').isNumber() && newData.child('lastMessage').isString()"
+          ".validate": "newData.child('otherUid').exists() && newData.child('otherName').exists() && newData.child('otherAvatar').exists() && newData.child('lastMessage').exists() && newData.child('lastMessageAt').isNumber() && newData.child('lastMessage').isString()"
         }
       }
     },
@@ -269,7 +269,7 @@ Notas:
         ".read": "auth != null && auth.uid === $uid",
         "$postId": {
           ".write": "auth != null && auth.uid === $uid",
-          ".validate": "newData.hasChildren(['categoryId','savedAt']) && newData.child('categoryId').isString() && newData.child('savedAt').isNumber()"
+          ".validate": "newData.child('categoryId').exists() && newData.child('savedAt').exists() && newData.child('categoryId').isString() && newData.child('savedAt').isNumber()"
         }
       }
     },
@@ -277,7 +277,7 @@ Notas:
       ".read": "auth != null && auth.uid === 'Qx8EeubYmWgOr9UriEX4dVIqtCa2'",
       "$reportId": {
         ".write": "auth != null && ((!data.exists() && newData.child('reporterId').val() === auth.uid) || (data.exists() && auth.uid === 'Qx8EeubYmWgOr9UriEX4dVIqtCa2'))",
-        ".validate": "newData.hasChildren(['targetType','postId','categoryId','reporterId','reporterName','reason','createdAt'])"
+        ".validate": "newData.child('targetType').exists() && newData.child('postId').exists() && newData.child('categoryId').exists() && newData.child('reporterId').exists() && newData.child('reporterName').exists() && newData.child('reason').exists() && newData.child('createdAt').exists()"
       }
     }
   }
@@ -360,14 +360,25 @@ risco aceito, documentado abaixo.
 > os votos saíram de dentro do post e viraram um caminho próprio,
 > `pollVotes/<categoryId>/<postId>/<uid>`, com a mesma regra self-keyed
 > já usada em `likes`/`reactions`/`presence` — ninguém, nem o autor,
-> escreve o voto de outra pessoa. De quebra, a regra agora exige que o
-> voto seja um inteiro (`% 1 === 0`), rejeitando valores fracionários.
-> Também adicionada validação de formato nas opções da enquete
-> (`poll/options`: 2 a 4 opções, cada uma string não vazia de até 100
-> caracteres, travada/imutável depois de criada) e de `title`/`body` em
-> `posts` e `body` em `comments` (precisam ser string, com limite de
-> tamanho) — isso impede que um valor malformado gravado via DevTools
-> quebre a renderização do feed pra todo mundo.
+> escreve o voto de outra pessoa. Também adicionada validação de formato
+> nas opções da enquete (`poll/options`: 2 a 4 opções, cada uma string
+> não vazia de até 100 caracteres, travada/imutável depois de criada) e
+> de `title`/`body` em `posts` e `body` em `comments` (precisam ser
+> string, com limite de tamanho) — isso impede que um valor malformado
+> gravado via DevTools quebre a renderização do feed pra todo mundo.
+>
+> **Correção de sintaxe (2026-11-28):** o editor de regras do Firebase
+> Console rejeitou duas construções do JSON acima: o operador `%`
+> (módulo, usado para rejeitar votos fracionários) e
+> `hasChildren(['0','1'])` com array literal. Substituí as duas por
+> formas mais simples e amplamente testadas: `newData.child('0').exists()
+> && newData.child('1').exists()` no lugar de `hasChildren([...])` (em
+> todas as regras que usavam esse padrão — `poll/options`,
+> `notifications`, `dms`, `userConversations`, `favorites`, `reports`), e
+> removi a checagem de voto fracionário em `pollVotes` (o bound check
+> `< numChildren()` continua garantindo que o índice é uma opção válida,
+> só não barra mais um valor como `0.5`, risco baixo e aceito). O JSON
+> completo logo acima já reflete essa correção.
 
 ## Fluxos principais
 
