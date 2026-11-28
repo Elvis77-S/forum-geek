@@ -397,6 +397,25 @@ a {
   margin-top: 0.5rem;
 }
 
+.reaction-bar {
+  display: inline-flex;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+
+.reaction-option {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-weight: 400;
+  padding: 0.25rem 0.5rem;
+}
+
+.reaction-option.selected {
+  border-color: var(--cyan);
+  background: var(--bg-panel);
+}
+
 .post-comments {
   margin-top: 0.75rem;
   padding-top: 0.75rem;

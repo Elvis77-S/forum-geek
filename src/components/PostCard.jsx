@@ -6,6 +6,7 @@ import { formatTimestamp } from '../utils/formatTime'
 import CommentList from './CommentList'
 import CommentForm from './CommentForm'
 import LikeButton from './LikeButton'
+import ReactionBar from './ReactionBar'
 
 export default function PostCard({ post, categoryId }) {
   const { user } = useAuth()
@@ -69,6 +70,7 @@ export default function PostCard({ post, categoryId }) {
         <span className="post-time">{formatTimestamp(post.createdAt)}</span>
       </div>
       <LikeButton postId={post.id} categoryId={categoryId} likeCount={post.likeCount} />
+      <ReactionBar postId={post.id} />
       <button type="button" onClick={() => setCommentsOpen(!commentsOpen)}>
         💬 Comentários
       </button>
