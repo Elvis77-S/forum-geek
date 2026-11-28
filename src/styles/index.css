@@ -561,6 +561,43 @@ a {
   background: var(--bg-panel);
 }
 
+.poll-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-bottom: 0.75rem;
+}
+
+.poll-option {
+  display: flex;
+  justify-content: space-between;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-weight: 400;
+  text-align: left;
+  padding: 0.5rem 0.75rem;
+}
+
+.poll-option.selected {
+  border-color: var(--cyan);
+}
+
+.poll-form-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.poll-form-option-row {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.poll-form-option-row input {
+  flex: 1;
+}
+
 .post-comments {
   margin-top: 0.75rem;
   padding-top: 0.75rem;

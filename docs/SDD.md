@@ -154,6 +154,14 @@ Notas:
           "likeCount": {
             ".write": "auth != null",
             ".validate": "newData.isNumber() && newData.val() >= 0"
+          },
+          "poll": {
+            "votes": {
+              "$uid": {
+                ".write": "auth != null && auth.uid === $uid",
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < root.child('posts/' + $category + '/' + $postId + '/poll/options').numChildren()"
+              }
+            }
           }
         }
       }
@@ -294,6 +302,16 @@ risco aceito, documentado abaixo.
 > com o que realmente foi enviado — só corrompe a pré-visualização da
 > caixa de entrada dele, nunca o histórico real de mensagens (que tem
 > `senderId` travado).
+
+> **V4 (2026-11-28):** adicionadas `favorites` (posts salvos, mesma
+> regra self-keyed por uid de `likes`/`presence`) e `poll/votes` dentro de
+> `posts/$category/$postId` (voto é o índice da opção escolhida; qualquer
+> usuário autenticado pode escrever só o próprio voto — mesmo padrão já
+> usado em `likeCount` — e a regra valida que o índice exista de fato
+> entre as opções da enquete). Também adicionados tema claro/escuro,
+> PWA, navegação mobile, acessibilidade, formatação rica em texto, link
+> direto pra post e posts salvos — nenhum desses exige mudança nas
+> regras do banco.
 
 ## Fluxos principais
 

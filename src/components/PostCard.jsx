@@ -12,6 +12,7 @@ import LikeButton from './LikeButton'
 import ReactionBar from './ReactionBar'
 import SaveButton from './SaveButton'
 import RichText from './RichText'
+import PollOptions from './PollOptions'
 
 export default function PostCard({ post, categoryId }) {
   const { user } = useAuth()
@@ -89,9 +90,13 @@ export default function PostCard({ post, categoryId }) {
       ) : (
         <>
           <h3 className="post-title">{post.title}</h3>
-          <p className="post-body">
-            <RichText text={post.body} />
-          </p>
+          {post.poll ? (
+            <PollOptions postId={post.id} categoryId={categoryId} poll={post.poll} />
+          ) : (
+            <p className="post-body">
+              <RichText text={post.body} />
+            </p>
+          )}
         </>
       )}
       <div className="post-meta">
@@ -123,9 +128,11 @@ export default function PostCard({ post, categoryId }) {
       </button>
       {isAuthor && !isEditing && (
         <>
-          <button type="button" onClick={startEditing}>
-            Editar
-          </button>
+          {!post.poll && (
+            <button type="button" onClick={startEditing}>
+              Editar
+            </button>
+          )}
           <button type="button" onClick={handleDelete}>
             Excluir
           </button>
