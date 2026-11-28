@@ -32,8 +32,14 @@ export default function Login() {
 
   return (
     <div className="login-page">
-      <img src="/logo.png" alt="Corporação Cápsula" className="brand-logo" />
-      <h1>Corporação Cápsula</h1>
+      <div className="login-hero">
+        <div className="hero-pulse pulse-rings">
+          <img src="/logo.png" alt="Corporação Cápsula" className="brand-logo" />
+        </div>
+        <h1>Corporação Cápsula</h1>
+        <p className="login-tagline">O hub de quem vive o universo geek.</p>
+      </div>
+      <div className="login-form-section">
       <form onSubmit={handleSubmit}>
         <input
           type="email"
@@ -86,6 +92,7 @@ export default function Login() {
       >
         {mode === 'signup' ? 'Já tenho conta' : 'Criar conta nova'}
       </button>
+      </div>
     </div>
   )
 }
