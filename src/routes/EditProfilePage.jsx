@@ -51,6 +51,8 @@ export default function EditProfilePage() {
               key={option}
               className={option === selectedAvatar ? 'avatar-option selected' : 'avatar-option'}
               onClick={() => setSelectedAvatar(option)}
+              aria-label={`Selecionar avatar ${option}`}
+              aria-pressed={option === selectedAvatar}
             >
               {option}
             </button>

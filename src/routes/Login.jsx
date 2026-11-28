@@ -73,6 +73,8 @@ export default function Login() {
                   key={option}
                   className={option === avatar ? 'avatar-option selected' : 'avatar-option'}
                   onClick={() => setAvatar(option)}
+                  aria-label={`Selecionar avatar ${option}`}
+                  aria-pressed={option === avatar}
                 >
                   {option}
                 </button>

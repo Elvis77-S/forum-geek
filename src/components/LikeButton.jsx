@@ -53,7 +53,14 @@ export default function LikeButton({ postId, categoryId, likeCount, postAuthorId
   }
 
   return (
-    <button type="button" onClick={handleClick} disabled={isSaving || !isLoaded} className="like-button">
+    <button
+      type="button"
+      onClick={handleClick}
+      disabled={isSaving || !isLoaded}
+      className="like-button"
+      aria-label={isLiked ? 'Descurtir' : 'Curtir'}
+      aria-pressed={isLiked}
+    >
       {isLiked ? '❤️' : '🤍'} {likeCount}
     </button>
   )

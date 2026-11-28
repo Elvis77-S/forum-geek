@@ -51,6 +51,8 @@ export default function ReactionBar({ postId, categoryId, postAuthorId }) {
           key={emoji}
           className={myReaction === emoji ? 'reaction-option selected' : 'reaction-option'}
           onClick={() => handleClick(emoji)}
+          aria-label={myReaction === emoji ? `Remover reação ${emoji}` : `Reagir com ${emoji}`}
+          aria-pressed={myReaction === emoji}
         >
           {emoji} {counts[emoji] || 0}
         </button>

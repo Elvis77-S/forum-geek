@@ -31,18 +31,28 @@ export default function NotificationBell() {
     if (notif.type === 'like') return `${notif.actorName} curtiu seu post`
     if (notif.type === 'reaction') return `${notif.actorName} reagiu ao seu post`
     if (notif.type === 'comment') return `${notif.actorName} comentou no seu post`
+    if (notif.type === 'dm') return `${notif.actorName} te mandou uma mensagem`
     return `${notif.actorName} interagiu com você`
   }
 
   async function handleClick(id, notif) {
     await update(ref(db, `notifications/${user.uid}/${id}`), { read: true })
     setOpen(false)
-    navigate(`/category/${notif.categoryId}`)
+    if (notif.type === 'dm') {
+      navigate(`/messages/${notif.conversationId}`)
+    } else {
+      navigate(`/category/${notif.categoryId}`)
+    }
   }
 
   return (
     <div className="notification-bell">
-      <button type="button" onClick={() => setOpen(!open)}>
+      <button
+        type="button"
+        onClick={() => setOpen(!open)}
+        aria-label="Notificações"
+        aria-expanded={open}
+      >
         🔔{unreadCount > 0 && <span className="notification-badge">{unreadCount}</span>}
       </button>
       {open && (
