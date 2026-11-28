@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import { get, ref, update } from 'firebase/database'
+import { get, push, ref, update } from 'firebase/database'
 import { db } from '../firebase'
 import { useAuth } from '../context/AuthContext'
 import { buildLikeUpdate } from '../utils/buildLikeUpdate'
+import { buildNotification } from '../utils/buildNotification'
 
-export default function LikeButton({ postId, categoryId, likeCount }) {
+export default function LikeButton({ postId, categoryId, likeCount, postAuthorId }) {
   const { user } = useAuth()
   const [isLiked, setIsLiked] = useState(false)
   const [isLoaded, setIsLoaded] = useState(false)
@@ -28,10 +29,21 @@ export default function LikeButton({ postId, categoryId, likeCount }) {
     setIsSaving(true)
     const nextLiked = !isLiked
     try {
-      await update(
-        ref(db),
-        buildLikeUpdate({ postId, categoryId, uid: user.uid, nextLiked }),
-      )
+      const updates = buildLikeUpdate({ postId, categoryId, uid: user.uid, nextLiked })
+      if (nextLiked) {
+        const notification = buildNotification({
+          recipientId: postAuthorId,
+          actorId: user.uid,
+          actorName: user.displayName,
+          type: 'like',
+          extra: { postId, categoryId },
+        })
+        if (notification) {
+          const notifId = push(ref(db, `notifications/${postAuthorId}`)).key
+          updates[`notifications/${postAuthorId}/${notifId}`] = notification
+        }
+      }
+      await update(ref(db), updates)
       setIsLiked(nextLiked)
     } catch (err) {
       console.error('Falha ao curtir/descurtir:', err)

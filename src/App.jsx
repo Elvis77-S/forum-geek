@@ -4,6 +4,7 @@ import Login from './routes/Login'
 import CategoryList from './routes/CategoryList'
 import CategoryPage from './routes/CategoryPage'
 import ProfilePage from './routes/ProfilePage'
+import EditProfilePage from './routes/EditProfilePage'
 import GeneralFeedPage from './routes/GeneralFeedPage'
 
 function App() {
@@ -33,6 +34,14 @@ function App() {
             element={
               <ProtectedRoute>
                 <CategoryPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/profile/edit"
+            element={
+              <ProtectedRoute>
+                <EditProfilePage />
               </ProtectedRoute>
             }
           />

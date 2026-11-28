@@ -200,6 +200,21 @@ Notas:
           ".write": "auth != null && auth.uid === $uid"
         }
       }
+    },
+    "notifications": {
+      "$recipientUid": {
+        ".read": "auth != null && auth.uid === $recipientUid",
+        "$notifId": {
+          ".write": "auth != null && ((!data.exists() && newData.child('actorId').val() === auth.uid && newData.child('actorId').val() !== $recipientUid) || (data.exists() && auth.uid === $recipientUid))",
+          ".validate": "newData.hasChildren(['type','actorId','actorName','createdAt','read'])",
+          "actorId": {
+            ".validate": "newData.val() === (data.exists() ? data.val() : auth.uid)"
+          },
+          "read": {
+            ".validate": "newData.isBoolean()"
+          }
+        }
+      }
     }
   }
 }
@@ -227,6 +242,13 @@ risco aceito, documentado abaixo.
 > usuário escreve a própria entrada). Nenhuma mudança nas regras de
 > `posts`/`comments`/`chats`: editar e excluir pelo autor já eram
 > permitidos pela regra existente.
+
+> **V3 (2026-11-27):** adicionada a regra de `notifications` — qualquer
+> usuário autenticado pode **criar** uma notificação na caixa de outra
+> pessoa (ao curtir/reagir/comentar em um post dela), mas só o próprio
+> destinatário pode lê-la, marcá-la como lida ou excluí-la. O campo
+> `actorId` fica travado: uma vez criado, nem o destinatário pode trocar
+> quem "fez" a notificação.
 
 ## Fluxos principais
 

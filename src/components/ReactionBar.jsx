@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
-import { onValue, ref, remove, set } from 'firebase/database'
+import { onValue, push, ref, remove, update } from 'firebase/database'
 import { db } from '../firebase'
 import { useAuth } from '../context/AuthContext'
 import { aggregateReactions } from '../utils/aggregateReactions'
+import { buildNotification } from '../utils/buildNotification'
 
 const EMOJIS = ['🔥', '😂', '😮']
 
-export default function ReactionBar({ postId }) {
+export default function ReactionBar({ postId, categoryId, postAuthorId }) {
   const { user } = useAuth()
   const [reactions, setReactions] = useState({})
 
@@ -21,12 +22,25 @@ export default function ReactionBar({ postId }) {
   const myReaction = reactions[user?.uid]
 
   async function handleClick(emoji) {
-    const reactionRef = ref(db, `reactions/${postId}/${user.uid}`)
+    const reactionPath = `reactions/${postId}/${user.uid}`
     if (myReaction === emoji) {
-      await remove(reactionRef)
-    } else {
-      await set(reactionRef, emoji)
+      await remove(ref(db, reactionPath))
+      return
     }
+
+    const updates = { [reactionPath]: emoji }
+    const notification = buildNotification({
+      recipientId: postAuthorId,
+      actorId: user.uid,
+      actorName: user.displayName,
+      type: 'reaction',
+      extra: { postId, categoryId },
+    })
+    if (notification) {
+      const notifId = push(ref(db, `notifications/${postAuthorId}`)).key
+      updates[`notifications/${postAuthorId}/${notifId}`] = notification
+    }
+    await update(ref(db), updates)
   }
 
   return (

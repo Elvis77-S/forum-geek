@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { get, onValue, ref } from 'firebase/database'
 import { db } from '../firebase'
+import { useAuth } from '../context/AuthContext'
 import { CATEGORIES } from '../data/categories'
 import { collectUserPosts } from '../utils/collectUserPosts'
 import { computeBadges } from '../utils/computeBadges'
@@ -9,6 +10,7 @@ import TopBar from '../components/TopBar'
 
 export default function ProfilePage() {
   const { uid } = useParams()
+  const { user } = useAuth()
   const [profile, setProfile] = useState(null)
   const [profileLoading, setProfileLoading] = useState(true)
   const [postsByCategory, setPostsByCategory] = useState(
@@ -72,6 +74,7 @@ export default function ProfilePage() {
           <span className="topbar-user">
             Membro desde {new Date(profile.createdAt).toLocaleDateString('pt-BR')}
           </span>
+          {uid === user?.uid && <Link to="/profile/edit">Editar perfil</Link>}
         </div>
       </div>
 

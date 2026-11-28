@@ -65,6 +65,17 @@ export function AuthProvider({ children }) {
     await signInWithEmailAndPassword(auth, email, password)
   }
 
+  async function updateUserProfile(displayName, nextAvatar) {
+    await updateProfile(auth.currentUser, { displayName: displayName.trim() })
+    await update(ref(db, `users/${user.uid}`), {
+      displayName: displayName.trim(),
+      avatar: nextAvatar,
+    })
+    // updateProfile() does not trigger onAuthStateChanged, so force a
+    // re-render with a new object reference carrying the new displayName.
+    setUser({ ...auth.currentUser })
+  }
+
   async function logOut() {
     // Clear this user's presence in every category before signing out:
     // once signed out, the RTDB rules would reject the removal, leaving a
@@ -80,7 +91,9 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, avatar, signUp, logIn, logOut }}>
+    <AuthContext.Provider
+      value={{ user, loading, avatar, signUp, logIn, logOut, updateUserProfile }}
+    >
       {children}
     </AuthContext.Provider>
   )

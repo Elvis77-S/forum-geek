@@ -74,8 +74,13 @@ export default function PostCard({ post, categoryId }) {
           {post.editedAt && <span className="edited-tag"> (editado)</span>}
         </span>
       </div>
-      <LikeButton postId={post.id} categoryId={categoryId} likeCount={post.likeCount} />
-      <ReactionBar postId={post.id} />
+      <LikeButton
+        postId={post.id}
+        categoryId={categoryId}
+        likeCount={post.likeCount}
+        postAuthorId={post.authorId}
+      />
+      <ReactionBar postId={post.id} categoryId={categoryId} postAuthorId={post.authorId} />
       <button type="button" onClick={() => setCommentsOpen(!commentsOpen)}>
         💬 Comentários
       </button>
@@ -92,7 +97,7 @@ export default function PostCard({ post, categoryId }) {
       {commentsOpen && (
         <div className="post-comments">
           <CommentList postId={post.id} />
-          <CommentForm postId={post.id} />
+          <CommentForm postId={post.id} categoryId={categoryId} postAuthorId={post.authorId} />
         </div>
       )}
     </article>

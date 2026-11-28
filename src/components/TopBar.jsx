@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import BrandMark from './BrandMark'
+import NotificationBell from './NotificationBell'
 
 export default function TopBar() {
   const { user, avatar, logOut } = useAuth()
@@ -13,6 +14,7 @@ export default function TopBar() {
         <Link to="/communities">Comunidades</Link>
       </div>
       <div className="topbar-right">
+        <NotificationBell />
         <span className="topbar-user">
           {avatar} {user?.displayName}
         </span>
