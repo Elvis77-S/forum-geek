@@ -1,4 +1,4 @@
-# PRD — Fórum Geek (Projeto de Extensão)
+# PRD — Corporação Cápsula (Projeto de Extensão)
 
 ## Contexto
 

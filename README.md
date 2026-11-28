@@ -1,4 +1,4 @@
-# Fórum Geek
+# Corporação Cápsula
 
 Projeto de extensão universitária: um fórum para o público geek (Marvel, DC,
 Animes & Mangás, Quadrinhos e Games), com categorias temáticas, posts,

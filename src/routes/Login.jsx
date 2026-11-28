@@ -32,7 +32,8 @@ export default function Login() {
 
   return (
     <div className="login-page">
-      <h1>Fórum Geek</h1>
+      <img src="/logo.png" alt="Corporação Cápsula" className="brand-logo" />
+      <h1>Corporação Cápsula</h1>
       <form onSubmit={handleSubmit}>
         <input
           type="email"

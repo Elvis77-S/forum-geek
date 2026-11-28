@@ -8,7 +8,10 @@ export default function CategoryList() {
   return (
     <div className="category-list-page">
       <header>
-        <h1>Fórum Geek</h1>
+        <div className="brand-row">
+          <img src="/logo.png" alt="Corporação Cápsula" className="brand-logo-small" />
+          <h1>Corporação Cápsula</h1>
+        </div>
         <button type="button" onClick={logOut}>
           Sair
         </button>
