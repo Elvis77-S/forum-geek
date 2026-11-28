@@ -23,6 +23,10 @@ export default function PostCard({ post, categoryId }) {
   const [copied, setCopied] = useState(false)
 
   const isAuthor = post.authorId === user?.uid
+  const hasValidPoll =
+    post.poll &&
+    Array.isArray(post.poll.options) &&
+    post.poll.options.every((option) => typeof option === 'string')
 
   function startEditing() {
     setEditTitle(post.title)
@@ -91,7 +95,11 @@ export default function PostCard({ post, categoryId }) {
         <>
           <h3 className="post-title">{post.title}</h3>
           {post.poll ? (
-            <PollOptions postId={post.id} categoryId={categoryId} poll={post.poll} />
+            hasValidPoll ? (
+              <PollOptions postId={post.id} categoryId={categoryId} options={post.poll.options} />
+            ) : (
+              <p className="empty-state">Esta enquete está com dados inválidos.</p>
+            )
           ) : (
             <p className="post-body">
               <RichText text={post.body} />

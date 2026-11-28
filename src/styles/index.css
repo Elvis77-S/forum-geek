@@ -147,6 +147,11 @@ a {
   margin-bottom: 1.25rem;
 }
 
+.brand-logo {
+  width: 160px;
+  height: 160px;
+}
+
 .login-page h1 {
   font-size: 1.6rem;
   font-weight: 700;
@@ -214,9 +219,16 @@ a {
   display: flex;
   align-items: center;
   gap: 0.75rem;
+  flex-wrap: wrap;
 }
 
-.topbar-nav-links {
+.brand-logo-small {
+  width: 36px;
+  height: 36px;
+}
+
+.topbar-nav-links,
+.topbar-nav-links-always {
   display: flex;
   align-items: center;
   gap: 0.75rem;

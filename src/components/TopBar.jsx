@@ -2,7 +2,6 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useTheme } from '../hooks/useTheme'
 import { ADMIN_UID } from '../config/admin'
-import BrandMark from './BrandMark'
 import NotificationBell from './NotificationBell'
 
 export default function TopBar() {
@@ -12,11 +11,13 @@ export default function TopBar() {
   return (
     <div className="topbar">
       <div className="topbar-left">
-        <BrandMark size={32} />
+        <img src="/logo.png" alt="Corporação Cápsula" className="brand-logo-small" />
         <span className="topbar-nav-links">
           <Link to="/">Início</Link>
           <Link to="/communities">Comunidades</Link>
           <Link to="/messages">Mensagens</Link>
+        </span>
+        <span className="topbar-nav-links-always">
           <Link to="/saved">Salvos</Link>
           {user?.uid === ADMIN_UID && <Link to="/admin/reports">Denúncias</Link>}
         </span>

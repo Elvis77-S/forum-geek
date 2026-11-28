@@ -151,17 +151,34 @@ Notas:
         "$postId": {
           ".write": "auth != null && (!data.exists() || data.child('authorId').val() === auth.uid || (auth.uid === 'Qx8EeubYmWgOr9UriEX4dVIqtCa2' && !newData.exists()))",
           ".validate": "newData.child('authorId').val() === (data.exists() ? data.child('authorId').val() : auth.uid)",
+          "title": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 200"
+          },
+          "body": {
+            ".validate": "newData.isString() && newData.val().length <= 5000"
+          },
           "likeCount": {
             ".write": "auth != null",
             ".validate": "newData.isNumber() && newData.val() >= 0"
           },
           "poll": {
-            "votes": {
-              "$uid": {
-                ".write": "auth != null && auth.uid === $uid",
-                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < root.child('posts/' + $category + '/' + $postId + '/poll/options').numChildren()"
+            "options": {
+              ".validate": "(!data.exists() && newData.hasChildren(['0','1']) && newData.numChildren() <= 4) || (data.exists() && newData.val() === data.val())",
+              "$i": {
+                ".validate": "$i.matches(/^[0-3]$/) && newData.isString() && newData.val().length > 0 && newData.val().length <= 100"
               }
             }
+          }
+        }
+      }
+    },
+    "pollVotes": {
+      "$category": {
+        "$postId": {
+          ".read": "auth != null",
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() % 1 === 0 && newData.val() < root.child('posts/' + $category + '/' + $postId + '/poll/options').numChildren()"
           }
         }
       }
@@ -171,7 +188,10 @@ Notas:
         ".read": "auth != null",
         "$commentId": {
           ".write": "auth != null && (!data.exists() || data.child('authorId').val() === auth.uid || (auth.uid === 'Qx8EeubYmWgOr9UriEX4dVIqtCa2' && !newData.exists()))",
-          ".validate": "newData.child('authorId').val() === auth.uid"
+          ".validate": "newData.child('authorId').val() === auth.uid",
+          "body": {
+            ".validate": "newData.isString() && newData.val().length <= 2000"
+          }
         }
       }
     },
@@ -330,6 +350,24 @@ risco aceito, documentado abaixo.
 > permissão extra só vale para apagar, nunca para reescrever conteúdo
 > alheio. Essa é uma capacidade nova e deliberada: a partir desta versão,
 > a conta admin pode remover conteúdo de qualquer usuário do fórum.
+
+> **Revisão pós-review da V4 (2026-11-28):** a revisão final encontrou um
+> problema real em `poll/votes`: por estar aninhado dentro de
+> `posts/$category/$postId`, a regra de escrita do próprio autor do post
+> (que cobre o nó inteiro) cascateava e dava a ele acesso de escrita aos
+> votos de todo mundo — ou seja, o autor de uma enquete conseguia forjar
+> votos de outros usuários ou trocar o próprio voto à vontade. Correção:
+> os votos saíram de dentro do post e viraram um caminho próprio,
+> `pollVotes/<categoryId>/<postId>/<uid>`, com a mesma regra self-keyed
+> já usada em `likes`/`reactions`/`presence` — ninguém, nem o autor,
+> escreve o voto de outra pessoa. De quebra, a regra agora exige que o
+> voto seja um inteiro (`% 1 === 0`), rejeitando valores fracionários.
+> Também adicionada validação de formato nas opções da enquete
+> (`poll/options`: 2 a 4 opções, cada uma string não vazia de até 100
+> caracteres, travada/imutável depois de criada) e de `title`/`body` em
+> `posts` e `body` em `comments` (precisam ser string, com limite de
+> tamanho) — isso impede que um valor malformado gravado via DevTools
+> quebre a renderização do feed pra todo mundo.
 
 ## Fluxos principais
 

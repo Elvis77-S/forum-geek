@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import BrandMark from '../components/BrandMark'
 
 const AVATAR_OPTIONS = ['🦸', '🦇', '🎌', '💥', '🎮', '👾']
 
@@ -34,8 +33,8 @@ export default function Login() {
   return (
     <div className="login-page">
       <div className="login-hero">
-        <div className="hero-pulse">
-          <BrandMark size={160} animated />
+        <div className="hero-pulse pulse-rings">
+          <img src="/logo.png" alt="Corporação Cápsula" className="brand-logo" />
         </div>
         <h1>Corporação Cápsula</h1>
         <p className="login-tagline">O hub de quem vive o universo geek.</p>
