@@ -43,7 +43,13 @@ export default function CategoryPage() {
       <TopBar showBack />
       <div className="category-banner hex-pattern" style={{ backgroundColor: category.color }} />
       <h1 style={{ borderColor: category.color }}>
-        {category.icon} {category.name}
+        <span
+          className="category-badge category-badge--inline brand-font"
+          style={{ backgroundColor: category.color }}
+        >
+          {category.icon}
+        </span>
+        {category.name}
       </h1>
       <div className="category-page-layout">
         <section className="category-feed">

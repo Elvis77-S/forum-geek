@@ -2,9 +2,9 @@ import { describe, it, expect } from 'vitest'
 import { CATEGORIES } from './categories'
 
 describe('CATEGORIES', () => {
-  it('contém exatamente os 5 ids esperados', () => {
+  it('contém exatamente os 6 ids esperados', () => {
     expect(CATEGORIES.map(c => c.id).sort()).toEqual(
-      ['animes', 'dc', 'geral', 'marvel', 'quadrinhos']
+      ['animes', 'dc', 'geral', 'marvel', 'quadrinhos', 'series']
     )
   })
 

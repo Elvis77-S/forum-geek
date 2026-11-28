@@ -128,9 +128,9 @@ a {
 }
 
 .brand-logo {
-  width: 72px;
-  height: 72px;
-  border-radius: 16px;
+  width: 160px;
+  height: 160px;
+  border-radius: 32px;
 }
 
 .login-page h1 {
@@ -248,14 +248,36 @@ a {
   opacity: 0.18;
 }
 
-.category-icon,
 .category-name {
   position: relative;
   z-index: 1;
 }
 
-.category-icon {
-  font-size: 2rem;
+.category-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  clip-path: polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0% 50%);
+  color: #fff;
+  font-weight: 700;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.category-badge--card {
+  position: relative;
+  z-index: 1;
+  width: 44px;
+  height: 40px;
+  font-size: 1rem;
+}
+
+.category-badge--inline {
+  width: 34px;
+  height: 30px;
+  font-size: 0.8rem;
+  margin-right: 0.4rem;
+  vertical-align: middle;
 }
 
 /* Category page */
