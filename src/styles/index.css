@@ -306,6 +306,37 @@ a {
   gap: 1rem;
 }
 
+.feed-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.feed-controls input[type='search'] {
+  flex: 1;
+  min-width: 160px;
+}
+
+.sort-toggle {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.sort-option {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-weight: 400;
+  padding: 0.4rem 0.75rem;
+}
+
+.sort-option.selected {
+  border-color: var(--cyan);
+  color: var(--text);
+}
+
 /* Loading and empty states */
 .skeleton-block {
   border-radius: 12px;
@@ -464,6 +495,11 @@ a {
   font-size: 0.75rem;
 }
 
+.edited-tag {
+  font-style: italic;
+  opacity: 0.7;
+}
+
 /* Chat */
 .chat-panel {
   display: flex;
@@ -570,4 +606,21 @@ a {
 
 .profile-avatar {
   font-size: 2.5rem;
+}
+
+.badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.badge-pill {
+  background: var(--bg-elevated);
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  border-radius: 999px;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 600;
 }

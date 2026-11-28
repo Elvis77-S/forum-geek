@@ -4,6 +4,7 @@ import { get, onValue, ref } from 'firebase/database'
 import { db } from '../firebase'
 import { CATEGORIES } from '../data/categories'
 import { collectUserPosts } from '../utils/collectUserPosts'
+import { computeBadges } from '../utils/computeBadges'
 import TopBar from '../components/TopBar'
 
 export default function ProfilePage() {
@@ -41,6 +42,7 @@ export default function ProfilePage() {
 
   const userPosts = collectUserPosts(postsByCategory, uid)
   const postsLoading = loadedCategoryIds.size < CATEGORIES.length
+  const badges = postsLoading ? [] : computeBadges(userPosts)
 
   if (profileLoading) {
     return (
@@ -72,6 +74,16 @@ export default function ProfilePage() {
           </span>
         </div>
       </div>
+
+      {badges.length > 0 && (
+        <div className="badge-row">
+          {badges.map((badge) => (
+            <span key={badge.id} className="badge-pill">
+              {badge.label}
+            </span>
+          ))}
+        </div>
+      )}
 
       {postsLoading ? (
         <div className="skeleton-block post-skeleton" />

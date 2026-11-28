@@ -29,6 +29,7 @@ export default function PostCard({ post, categoryId }) {
     await update(ref(db, `posts/${categoryId}/${post.id}`), {
       title: editTitle.trim(),
       body: editBody.trim(),
+      editedAt: Date.now(),
     })
     setIsEditing(false)
   }
@@ -68,7 +69,10 @@ export default function PostCard({ post, categoryId }) {
         <Link to={`/profile/${post.authorId}`} className="post-author">
           {post.authorAvatar} {post.authorName}
         </Link>
-        <span className="post-time">{formatTimestamp(post.createdAt)}</span>
+        <span className="post-time">
+          {formatTimestamp(post.createdAt)}
+          {post.editedAt && <span className="edited-tag"> (editado)</span>}
+        </span>
       </div>
       <LikeButton postId={post.id} categoryId={categoryId} likeCount={post.likeCount} />
       <ReactionBar postId={post.id} />

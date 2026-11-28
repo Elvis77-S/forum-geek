@@ -19,7 +19,10 @@ function CommentItem({ comment, postId }) {
 
   async function handleSave() {
     if (editBody.trim() === '') return
-    await update(ref(db, `comments/${postId}/${comment.id}`), { body: editBody.trim() })
+    await update(ref(db, `comments/${postId}/${comment.id}`), {
+      body: editBody.trim(),
+      editedAt: Date.now(),
+    })
     setIsEditing(false)
   }
 
@@ -50,7 +53,10 @@ function CommentItem({ comment, postId }) {
       ) : (
         <>
           <p className="comment-body">{comment.body}</p>
-          <span className="comment-time">{formatTimestamp(comment.createdAt)}</span>
+          <span className="comment-time">
+            {formatTimestamp(comment.createdAt)}
+            {comment.editedAt && <span className="edited-tag"> (editado)</span>}
+          </span>
           {isAuthor && (
             <>
               <button type="button" onClick={startEditing}>
